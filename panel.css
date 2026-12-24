@@ -59,6 +59,8 @@
 .cockpit .dg-blank { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; margin-top: 12px; padding: 8px 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--dg-point) 13%, transparent); text-align: left; font-size: 0.95em; cursor: pointer; }
 .cockpit .dg-blank span { flex: 1; word-break: keep-all; }
 .cockpit .dg-blank i { color: var(--dg-point); }
+.cockpit .dg-reading { display: flex; align-items: center; gap: 10px; min-height: 46px; margin-top: 12px; padding: 0 14px; color: var(--dg-sub); font-size: 0.95em; }
+.cockpit .dg-reading i { animation: fa-spin 1.2s linear infinite; }
 .cockpit .dg-profile { display: flex; align-items: center; gap: 12px; margin: 0; padding-right: 0; }
 .cockpit .dg-profile span { flex: none; font-size: 0.93em; color: var(--dg-sub); }
 .cockpit .dg-profile select {
