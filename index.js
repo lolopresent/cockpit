@@ -4,7 +4,7 @@ import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
 import { CATEGORIES, lookup } from './dictionary.js';
 
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
 const FOLDER = decodeURIComponent(new URL('.', import.meta.url).pathname.replace(/\/$/, '').split('/').pop());
@@ -132,12 +132,17 @@ async function collect() {
             homePage: /^https?:\/\//.test(m.homePage) ? m.homePage : '',
             needs: Array.isArray(m.dependencies) ? m.dependencies.map(String) : [],
             hooks: m.hooks || {},
+            files: [m.js, m.css].filter(f => f && typeof f === 'string').map(f => `/scripts/extensions/${name}/${f}`),
             size: total(known[name]),
         };
         describe(item);
         return item;
     }));
     draft = new Set(items.filter(i => isOn(i.name)).map(i => i.name));
+    // Extensions that load before this one may be missing from the browser's log.
+    for (const i of items) {
+        if (isOn(i.name) && !Object.keys(known[i.name] || {}).length) known[i.name] = Object.fromEntries(i.files.map(f => [f, 0]));
+    }
     fillSizes(known);
 }
 
@@ -444,21 +449,56 @@ function footer() {
             !busy && btn('적용하고 새로고침', apply, '.dg-main')));
 }
 
+/* ---------- instrument panel ---------- */
+
+function dial(id, label) {
+    return h(`div.dg-dial.dg-dial-${id}`, { role: 'img' },
+        h('div.dg-face', {}, h('div.dg-needle'), h('b', {})), h('span', {}, label));
+}
+
+/** Built once and only updated, so the needles sweep instead of jumping. */
+function buildPanel() {
+    return h('section.dg-panel', { 'aria-label': '계기판' },
+        dial('on', '켜진 확장'), dial('size', '받는 파일'),
+        h('div.dg-lamps', {}, h('div.dg-lamp.dg-lamp-change', {}), h('div.dg-lamp.dg-lamp-warn', {})));
+}
+
+function updatePanel() {
+    const panel = dialog.querySelector('.dg-panel');
+    const onItems = items.filter(i => draft.has(i.name));
+    const sum = list => list.reduce((n, i) => n + i.size, 0);
+    const [size, all] = [sum(onItems), sum(items)];
+    const set = (id, ratio, text, spoken) => {
+        const el = panel.querySelector(`.dg-dial-${id}`);
+        el.style.setProperty('--v', String(ratio || 0));
+        el.querySelector('b').textContent = text;
+        el.setAttribute('aria-label', spoken);
+        el.title = spoken;
+    };
+    set('on', onItems.length / items.length, String(onItems.length), `확장 ${items.length}개 중 ${onItems.length}개 켜짐`);
+    set('size', all ? size / all : 0, all ? sizeText(size) || '0' : '–', all ? `접속할 때 받는 파일 ${sizeText(size) || 0}, 전부 켜면 ${sizeText(all)}` : '파일 크기를 재는 중');
+    const lamp = (id, label, n) => {
+        const el = panel.querySelector(`.dg-lamp-${id}`);
+        el.classList.toggle('dg-lit', n > 0);
+        el.replaceChildren(label, h('b', {}, String(n)));
+    };
+    lamp('change', '변경', changes().length);
+    lamp('warn', '주의', warnings().length);
+}
+
 function renderList() {
     dialog.querySelector('.dg-list').replaceChildren(...listOf());
 }
 
 function render() {
     if (!dialog) return;
-    const body = dialog.querySelector('.dg-body');
-    const scroll = body.scrollTop;
+    const body = dialog.querySelector('.dg-main-slot');
     const chips = body.querySelector('.dg-chips')?.scrollLeft || 0;
     const onItems = items.filter(i => draft.has(i.name));
-    const sum = onItems.reduce((n, i) => n + i.size, 0);
     const blank = items.filter(i => !i.desc).length;
     const tab = (id, label, n) => h(`button${view.filter === id ? '.dg-on' : ''}`, { type: 'button', 'aria-pressed': String(view.filter === id), onclick: () => { view.filter = id; render(); } }, label, h('small', {}, String(n)));
 
-    dialog.querySelector('.dg-count').textContent = `${items.length}개 중 ${onItems.length}개 켜짐${sum ? ` · 접속할 때 ${sizeText(sum)}` : ''}`;
+    updatePanel();
     body.replaceChildren(
         setsBar(),
         h('div.dg-tools', {},
@@ -471,7 +511,6 @@ function render() {
     );
     dialog.querySelector('.dg-sort').prepend(icon('fa-arrow-down-wide-short'));
     dialog.querySelector('.dg-footslot').replaceChildren(...[footer()].filter(Boolean));
-    body.scrollTop = scroll;
     body.querySelector('.dg-chips').scrollLeft = chips;
 }
 
@@ -489,9 +528,9 @@ async function openDialog() {
     }
     dialog = h('dialog.cockpit', { 'aria-label': '콕피트' },
         h('header.dg-head', {},
-            h('div', {}, h('h3', {}, '콕피트'), h('span.dg-count', {})),
+            h('div', {}, h('h3', {}, '콕피트'), h('span.dg-sub', {}, '나만의 확장 조종석')),
             h('button.dg-close', { type: 'button', title: '닫기', 'aria-label': '닫기', onclick: tryClose }, icon('fa-xmark'))),
-        h('div.dg-body', {}), h('div.dg-footslot', {}), h('div.dg-toast', { role: 'status' }));
+        h('div.dg-body', {}, buildPanel(), h('div.dg-main-slot', {})), h('div.dg-footslot', {}), h('div.dg-toast', { role: 'status' }));
     dialog.addEventListener('cancel', e => { e.preventDefault(); tryClose(); });
     let downOutside = false;
     dialog.addEventListener('pointerdown', e => { downOutside = e.target === dialog; });
@@ -500,8 +539,9 @@ async function openDialog() {
     for (const type of ['keydown', 'click', 'mousedown', 'touchstart']) dialog.addEventListener(type, e => e.stopPropagation(), { passive: true });
     document.body.append(dialog);
     matchTheme();
-    render();
     dialog.showModal();
+    dialog.getBoundingClientRect(); // needles start at zero, then sweep up
+    render();
     dialog.querySelector('.dg-close').blur();
 }
 
@@ -524,7 +564,7 @@ function buildEntry() {
         host.append(h('div.extension_settings', { id: 'cockpit_settings' },
             h('div.inline-drawer', {},
                 h('div.inline-drawer-toggle.inline-drawer-header', {},
-                    h('b', {}, icon('fa-plane'), ' 콕피트 ', h('small', {}, `v${VERSION}`)),
+                    h('b', {}, icon('fa-jet-fighter'), ' 콕피트 ', h('small', {}, `v${VERSION}`)),
                     h('div.inline-drawer-icon.fa-solid.fa-circle-chevron-down.down')),
                 h('div.inline-drawer-content', {}, h('div.dg-entry', {},
                     h('span', {}, '깔린 확장이 뭐 하는 건지 보고, 묶음으로 켜고 꺼요.'),
@@ -533,7 +573,7 @@ function buildEntry() {
     const menu = document.getElementById('extensionsMenu');
     if (menu && !document.getElementById('cockpit_wand')) {
         menu.append(h('div.list-group-item.flex-container.flexGap5.interactable', { id: 'cockpit_wand', tabIndex: 0, onclick: openDialog },
-            h('div.fa-solid.fa-plane.extensionsMenuExtensionButton'), h('span', {}, '콕피트')));
+            h('div.fa-solid.fa-jet-fighter.extensionsMenuExtensionButton'), h('span', {}, '콕피트')));
     }
 }
 
