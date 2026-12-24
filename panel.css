@@ -89,7 +89,11 @@
 .cockpit .dg-pros b { font-weight: inherit; margin-bottom: 2px; }
 .cockpit .dg-pros span { display: flex; gap: 8px; color: var(--dg-sub); }
 .cockpit .dg-pros i { color: var(--dg-point); margin-top: 0.25em; }
-.cockpit .dg-pros p { margin-top: 4px; }
+.cockpit .dg-pros { position: relative; }
+.cockpit .dg-pros b { padding-right: 32px; }
+.cockpit .dg-prosx { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; border: 0; background: none; cursor: pointer; }
+.cockpit .dg-prosx > i { margin: 0; color: var(--dg-sub); }
+.cockpit .dg-saved { margin: 12px 2px 0; font-size: 0.92em; color: var(--dg-sub); text-wrap: balance; }
 .cockpit .dg-why { display: flex; gap: 7px; margin-top: 3px; word-break: keep-all; }
 .cockpit .dg-why i { flex: none; margin-top: 0.25em; color: #e0a030; }
 .cockpit .dg-info .dg-link { align-self: flex-start; margin-top: 8px; }
@@ -134,7 +138,7 @@
 .cockpit .dg-title em { font-style: normal; font-weight: 700; color: var(--dg-point); }
 .cockpit .dg-desc { color: var(--dg-sub); word-break: keep-all; overflow-wrap: anywhere; }
 .cockpit .dg-say { display: inline-block; max-width: 100%; text-wrap: balance; }
-.cockpit .dg-note > span, .cockpit .dg-ask-card p, .cockpit .dg-pros p { text-wrap: balance; }
+.cockpit .dg-note > span, .cockpit .dg-ask-card p { text-wrap: balance; }
 .cockpit .dg-none { opacity: 0.75; }
 .cockpit .dg-off .dg-title { font-weight: 400; color: var(--dg-sub); }
 .cockpit .dg-changed { background: color-mix(in srgb, var(--dg-point) 9%, transparent); }

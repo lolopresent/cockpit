@@ -2,10 +2,10 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.14.2';
-import { advise, upside, tipKey } from './advice.js?v=1.14.2';
-import { createDash } from './dash.js?v=1.14.2';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.14.2';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.14.3';
+import { advise, upside, tipKey } from './advice.js?v=1.14.3';
+import { createDash } from './dash.js?v=1.14.3';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.14.3';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -864,6 +864,12 @@ function answerCard() {
 }
 
 function adviceList() {
+    // Why switching off helps is explained once: the next time this tab opens it goes straight to the suggestions.
+    if (view.pros === undefined) {
+        view.pros = !settings().prosSeen && !Object.keys(settings().keep).length;
+        if (view.pros) { settings().prosSeen = true; saveSettingsDebounced(); }
+    }
+    const first = view.pros;
     const list = suggestions();
     const by = name => items.find(i => i.name === name);
     const singles = list.filter(a => a.names.length === 1);
@@ -877,9 +883,11 @@ function adviceList() {
     const hidden = Object.keys(settings().keep).length;
     return [
         requestBox(), answerCard(),
-        h('div.dg-pros', {}, h('b', {}, '안 쓰는 확장을 끄면 이런 게 좋아요'),
-            ['받는 파일이 줄어서 실리가 빨리 켜져요', '비슷한 확장끼리 부딪쳐 꼬이는 일이 줄어요', '기억·번역처럼 AI를 부르는 확장은 토큰도 아껴요'].map(t => h('span', {}, icon('fa-check'), t)),
-            saved > 102400 && h('p', {}, `제안대로 하면 접속할 때 ${sizeText(saved)} 덜 받아요.`)),
+        first && h('div.dg-pros', {},
+            h('button.dg-prosx', { type: 'button', title: '닫기', 'aria-label': '닫기', onclick: () => { view.pros = false; render(); } }, icon('fa-xmark')),
+            h('b', {}, '안 쓰는 확장을 끄면 이런 게 좋아요'),
+            ['받는 파일이 줄어서 실리가 빨리 켜져요', '비슷한 확장끼리 부딪쳐 꼬이는 일이 줄어요', '기억·번역처럼 AI를 부르는 확장은 토큰도 아껴요'].map(t => h('span', {}, icon('fa-check'), t))),
+        saved > 102400 && h('p.dg-saved', {}, `제안대로 하면 접속할 때 ${sizeText(saved)} 덜 받아요.`),
         pairs.length && h('section', {}, head('하는 일이 겹쳐요', pairs.length), pairs.map(a => pairCard(a, by))),
         group('꺼도 되는 것', sure, left.length > 1 && btn('모두 끄기', () => { for (const a of left) draft.delete(a.names[0]); render(); }, '.dg-link')),
         group('안 쓰면 끄기 좋은 것', maybe),
