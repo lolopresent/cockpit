@@ -2,10 +2,10 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.15.1';
-import { advise, upside, tipKey } from './advice.js?v=1.15.1';
-import { createDash } from './dash.js?v=1.15.1';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.1';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.15.2';
+import { advise, upside, tipKey } from './advice.js?v=1.15.2';
+import { createDash } from './dash.js?v=1.15.2';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.2';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -449,7 +449,7 @@ async function askOnce(label, data, system) {
     } catch (e) {
         if (!stopped) {
             console.error('[cockpit]', e);
-            message = `못 물어봤어요. ${explain(e)}. 마법봉에서 다른 AI를 골라 보세요.`;
+            message = `못 물어봤어요. ${explain(e)}. 입력칸 아래에서 다른 AI를 골라 보세요.`;
         }
         text = null;
     }
@@ -907,7 +907,7 @@ function adviceList() {
     const group = (title, part, extra) => part.length && h('section', {}, head(title, part.length, extra), h('div.dg-group', {}, part.map(a => rowOf(by(a.names[0]), a.reason))));
     const hidden = Object.keys(settings().keep).length;
     return [
-        requestBox(), answerCard(),
+        requestBox(), h('div.dg-askwith', {}, profilePicker()), answerCard(),
         first && h('div.dg-pros', {},
             h('button.dg-prosx', { type: 'button', title: '닫기', 'aria-label': '닫기', onclick: () => { view.pros = false; render(); } }, icon('fa-xmark')),
             h('b', {}, '안 쓰는 확장을 끄면 이런 게 좋아요'),
