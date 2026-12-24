@@ -29,4 +29,4 @@ https://github.com/lolopresent/cockpit
 - 소개 파일이 같이 안 깔린 확장은 깃허브에 있는 소개를 읽어 와요.
 - 묶음을 저장한 뒤에 새로 깐 확장은 묶음을 바꿔도 그대로 있어요.
 - 묶음과 설명은 실리태번 설정에, 파일 크기는 브라우저에 저장돼요.
-- 계기판 글자는 갈무리(Galmuri, SIL Open Font License 1.1) 글꼴의 도트를 썼어요.
+- 글씨는 갈무리(Galmuri, © Lee Minseo) 글꼴이에요. SIL Open Font License 1.1을 따르고, 자세한 내용은 `Galmuri-OFL.md`에 있어요. 글꼴도 콕피트를 처음 열 때만 받아요.

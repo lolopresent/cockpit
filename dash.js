@@ -10,8 +10,8 @@ const DIGIT = load({ '0': '3c/42/81/81/81/81/81/81/81/81/81/81/42/3c|8', '1': '1
 const SMALL = load({ '0': '3e/7f/63/63/63/63/63/63/63/7f/3e|7', '1': '3/7/7/3/3/3/3/3/3/3/3|3', '2': '3e/7f/63/63/7/e/1c/38/70/7f/7f|7', '3': '3e/7f/63/3/1f/1e/3/3/63/7f/3e|7', '4': 'e/1e/1e/36/36/66/66/7f/7f/6/6|7', '5': '7f/7f/60/60/7e/7f/63/3/63/7f/3e|7', '6': '3e/7f/63/60/7e/7f/63/63/63/7f/3e|7', '7': '7f/7f/3/7/6/e/c/1c/18/18/18|7', '8': '3e/7f/63/63/7f/3e/63/63/63/7f/3e|7', '9': '3e/7f/63/63/63/7f/3f/3/63/7f/3e|7' });
 
 const MIN_W = 228;
-const H = 112;
-const DESK = 62; // where the window ends and the desk begins
+const H = 63;
+const DESK = 29; // where the window ends and the desk begins
 
 const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const css = c => `rgb(${c.map(v => Math.round(v)).join(',')})`;
@@ -90,7 +90,8 @@ export function scenery(c, W, height, desk, tone) {
     // space, with a planet rising behind the desk
     const shape = windowShape(W, desk, 0);
     const R = W * 0.95;
-    const cy = desk - 15 + R;
+    const cy = desk - Math.min(15, Math.round(desk * 0.36)) + R;
+    const low = desk < 50; // a low window gets a smaller moon and no sight
     const [a, b] = rows(shape);
     const bands = [[7, 10, 26], [10, 15, 40], [15, 22, 58], [21, 31, 78]];
     const [rim, sea, deep] = [lerp(tone.vivid, [255, 255, 255], 0.55), lerp(tone.vivid, [20, 60, 140], 0.45), lerp(tone.vivid, [10, 22, 70], 0.78)];
@@ -115,7 +116,7 @@ export function scenery(c, W, height, desk, tone) {
     // stars: the same sky every time
     let seed = 7;
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < W * desk / 230; i++) {
+    for (let i = 0; i < W * desk / (low ? 130 : 230); i++) {
         const y = a + 2 + Math.floor(rand() * (desk - a - 12));
         const s = span(shape, y);
         const x = s[0] + 2 + Math.floor(rand() * (s[1] - s[0] - 4));
@@ -125,16 +126,19 @@ export function scenery(c, W, height, desk, tone) {
         if (big) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) px(x + dx, y + dy, 1, 1, '#55639a');
     }
     // moon
-    const [mx, my] = [Math.round(W * 0.775), a + 13];
-    for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) {
-        if (x * x + y * y > 40) continue;
-        px(mx + x, my + y, 1, 1, (x - 3) ** 2 + (y - 2) ** 2 < 34 && x + y > 0 ? '#7f86b4' : '#e9e6f5');
+    const [mx, my] = [Math.round(W * 0.775), a + (low ? 7 : 13)];
+    const mr = low ? 4 : 6;
+    for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) {
+        if (x * x + y * y > mr * mr + 4) continue;
+        px(mx + x, my + y, 1, 1, (x - mr / 2) ** 2 + (y - mr / 3) ** 2 < mr * mr - 2 && x + y > 0 ? '#7f86b4' : '#e9e6f5');
     }
-    for (const [x, y, w] of [[-3, -2, 2], [0, 1, 2], [-4, 2, 1], [1, -4, 1]]) px(mx + x, my + y, w, 1, '#b9bbdc');
-    // sight
-    const sy = a + Math.round((desk - a) * 0.42);
-    for (let t = 0; t < 40; t++) if (t % 10 > 1 && t % 10 < 8) { const r = t / 40 * Math.PI * 2 - 0.02; px(mid + Math.round(Math.cos(r + 0.08) * 7), sy + Math.round(Math.sin(r + 0.08) * 7), 1, 1, tone.glow); }
-    px(mid - 11, sy, 6, 1, tone.glow); px(mid + 6, sy, 6, 1, tone.glow); px(mid, sy - 10, 1, 4, tone.glow); px(mid, sy + 7, 1, 4, tone.glow); px(mid, sy, 1, 1, '#ffffff');
+    for (const [x, y, w] of low ? [[-2, -1, 1], [-1, 2, 1]] : [[-3, -2, 2], [0, 1, 2], [-4, 2, 1], [1, -4, 1]]) px(mx + x, my + y, w, 1, '#b9bbdc');
+    // sight, when there is room for it above the planet
+    if (!low) {
+        const sy = a + Math.round((desk - a) * 0.42);
+        for (let t = 0; t < 40; t++) if (t % 10 > 1 && t % 10 < 8) { const r = t / 40 * Math.PI * 2 + 0.06; px(mid + Math.round(Math.cos(r) * 7), sy + Math.round(Math.sin(r) * 7), 1, 1, tone.glow); }
+        px(mid - 11, sy, 6, 1, tone.glow); px(mid + 6, sy, 6, 1, tone.glow); px(mid, sy - 10, 1, 4, tone.glow); px(mid, sy + 7, 1, 4, tone.glow); px(mid, sy, 1, 1, '#ffffff');
+    }
 
     // desk
     for (let x = 0; x < W; x++) {
@@ -162,14 +166,15 @@ export function buttons(p, x, y, w, tone) {
 }
 
 export function meter(p, x, y, w, h, label, value, level, tone) {
-    p.text(label, x + 4, y + 6, tone.text, LABEL);
+    const flat = h < 27;
+    p.text(label, x + 4, y + (flat ? 4 : 6), tone.text, LABEL);
     const end = x + w - 4;
     const bold = end - p.width(value, DIGIT, 1) - (x + 4 + p.width(label, LABEL)) >= 4 ? 1 : 0; // long numbers go thin
-    p.text(value, end - p.width(value, DIGIT, bold), y + 4, tone.glow, DIGIT, bold);
+    p.text(value, end - p.width(value, DIGIT, bold), y + (flat ? 2 : 4), tone.glow, DIGIT, bold);
     const n = Math.floor((w - 9) / 5);
     const from = x + Math.floor((w - n * 5 + 1) / 2);
     const lit = Math.round(level * n);
-    for (let i = 0; i < n; i++) p.px(from + i * 5, y + h - 9, 4, 5, i < lit ? tone.glow : tone.faint);
+    for (let i = 0; i < n; i++) p.px(from + i * 5, y + h - (flat ? 5 : 9), 4, flat ? 3 : 5, i < lit ? tone.glow : tone.faint);
 }
 
 export function lamp(p, x, y, w, h, label, n, color, tone) {
@@ -206,10 +211,10 @@ export function createDash(canvas, accent) {
         if (!W) return;
         c.drawImage(back, 0, 0);
         const { w, at } = slots();
-        meter(p, at(0), 71, w, 29, '확장', target.onText, shown.on, tone);
-        meter(p, at(1), 71, w, 29, '파일', target.sizeText, shown.size, tone);
-        lamp(p, at(2) - 2, 69, w + 4, 16, '변경', target.change, tone.amber, tone);
-        lamp(p, at(2) - 2, 87, w + 4, 16, '주의', target.warn, tone.alert, tone);
+        meter(p, at(0), 35, w, 23, '확장', target.onText, shown.on, tone);
+        meter(p, at(1), 35, w, 23, '파일', target.sizeText, shown.size, tone);
+        lamp(p, at(2) - 2, 33, w + 4, 13, '변경', target.change, tone.amber, tone);
+        lamp(p, at(2) - 2, 47, w + 4, 13, '주의', target.warn, tone.alert, tone);
     }
 
     function step() {
@@ -239,9 +244,8 @@ export function createDash(canvas, accent) {
             scenery(b, W, H, DESK, tone);
             const { w, at } = slots();
             const q = painter(b);
-            bezel(q, at(0), 71, w, 29, tone);
-            bezel(q, at(1), 71, w, 29, tone);
-            for (let i = 0; i < 2; i++) buttons(q, at(i), 105, w, tone);
+            bezel(q, at(0), 35, w, 23, tone);
+            bezel(q, at(1), 35, w, 23, tone);
             draw();
         },
         set(values) {

@@ -2,9 +2,9 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.9.0';
-import { createDash } from './dash.js?v=1.9.0';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable } from './readme.js?v=1.9.0';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.10.0';
+import { createDash } from './dash.js?v=1.10.0';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable } from './readme.js?v=1.10.0';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -493,6 +493,14 @@ function rgbOf(css) {
 }
 const brightness = css => { const [r, g, b] = rgbOf(css); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
 
+/** Galmuri9 is drawn on a grid of 10 dots. Whole screen pixels per dot keep it sharp. */
+function fitText() {
+    const dpr = window.devicePixelRatio || 1;
+    const size = (px, least) => `${Math.max(least, Math.round(px * dpr / 10)) * 10 / dpr}px`;
+    dialog.style.setProperty('--dg-text', size(14.5, 1));
+    dialog.style.setProperty('--dg-text-big', size(20, 2));
+}
+
 /** Light text gets a dark sheet and dark text a light one, whatever the theme is. */
 function matchTheme() {
     const css = getComputedStyle(document.documentElement);
@@ -785,6 +793,7 @@ export async function openDialog(measured) {
     for (const type of ['keydown', 'click', 'mousedown', 'touchstart']) dialog.addEventListener(type, e => e.stopPropagation(), { passive: true });
     document.body.append(dialog);
     matchTheme();
+    fitText();
     dialog.showModal();
     dash = createDash(dialog.querySelector('.dg-dash canvas'), rgbOf(getComputedStyle(document.documentElement).getPropertyValue('--SmartThemeQuoteColor') || '#5f9a95'));
     const watcher = new ResizeObserver(() => dash.resize());
