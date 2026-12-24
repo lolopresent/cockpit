@@ -96,6 +96,10 @@
 .cockpit .dg-sort { border: 0; background: none; padding: 0 4px; }
 .cockpit .dg-blank { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--dg-soft); font-size: 0.95em; }
 
+.cockpit .dg-standing { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, #f2b33d 16%, transparent); }
+.cockpit .dg-note > span { flex: 1; min-width: 0; }
+.cockpit .dg-note .dg-link { min-height: 28px; margin: -3px 0; font-size: 1em; }
+
 /* list */
 .cockpit .dg-kind { display: flex; align-items: center; gap: 8px; margin: 20px 0 8px; font-size: 0.93em; font-weight: 600; color: var(--dg-sub); }
 .cockpit .dg-kind i { width: 1.25em; text-align: center; }

@@ -4,11 +4,12 @@ import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
 import { CATEGORIES, lookup } from './dictionary.js';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
 const FOLDER = decodeURIComponent(new URL('.', import.meta.url).pathname.replace(/\/$/, '').split('/').pop());
 const SELF = `third-party/${FOLDER}`;
+const DONE_KEY = 'cockpit_applied';
 const BATCH = 8;
 
 const sizes = new Map(); // extension -> Map(path -> bytes), measured on this page load
@@ -19,6 +20,7 @@ let draft = new Set();   // names that are switched on in the dialog
 let dialog = null;
 let view = { filter: 'all', sort: 'kind', query: '', open: null, edit: false, naming: null, pick: null };
 let busy = '';
+let stop = null;         // ends the running AI job
 
 /* ---------- storage ---------- */
 
@@ -84,7 +86,7 @@ async function fillSizes(known) {
         }));
         for (const i of items) i.size = total(known[i.name]);
         // Do not pull the list from under someone who is typing.
-        if (dialog && !dialog.contains(document.activeElement?.closest?.('input[type=text], textarea'))) render();
+        if (dialog && !dialog.contains(document.activeElement?.closest?.('input[type=text], input[type=search], textarea'))) render();
     }
     writeSizes(known);
 }
@@ -116,6 +118,7 @@ function describe(item) {
     if (!note?.d && lead && item.title.includes(lead[1])) item.desc = item.desc.slice(lead[0].length);
     item.off = known?.off || '';
     item.by = note?.d ? note.by : '';
+    if (known?.n) { item.original = item.original || item.title; item.title = known.n; }
 }
 
 async function collect() {
@@ -151,12 +154,12 @@ const changes = () => items.filter(i => draft.has(i.name) !== isOn(i.name));
 function warnings() {
     const list = [];
     for (const i of changes()) {
-        if (!draft.has(i.name) && i.off) list.push([i.title, i.off]);
+        if (!draft.has(i.name) && i.off) list.push({ title: i.title, text: i.off });
     }
     for (const i of items.filter(x => draft.has(x.name))) {
         for (const need of i.needs) {
             const dep = items.find(x => x.name === need || x.folder === need.replace(/^third-party\//, ''));
-            if (dep && !draft.has(dep.name)) list.push([i.title, `‘${dep.title}’도 켜져 있어야 작동해요.`]);
+            if (dep && !draft.has(dep.name)) list.push({ title: i.title, text: `‘${dep.title}’도 켜져 있어야 작동해요.`, need: dep.name });
         }
     }
     return list;
@@ -182,6 +185,12 @@ async function apply() {
     if (document.body.dataset.generating) return say('답변을 받는 중이에요. 끝나면 다시 눌러 주세요.');
     busy = '적용하는 중…';
     render();
+    const before = [...(ST.extension_settings.disabledExtensions || [])];
+    // saveSettings() swallows its own errors; this event is only sent after the server accepted the save.
+    const { eventSource, eventTypes, event_types } = SillyTavern.getContext();
+    const saved = (eventTypes || event_types).SETTINGS_UPDATED;
+    let ok = false;
+    const mark = () => { ok = true; };
     try {
         // Extensions with their own on/off hook go through SillyTavern; the rest are written in one save.
         for (const i of todo) {
@@ -192,13 +201,19 @@ async function apply() {
         const installed = new Set(items.map(i => i.name));
         const kept = (ST.extension_settings.disabledExtensions || []).filter(n => !installed.has(n));
         ST.extension_settings.disabledExtensions = [...kept, ...items.filter(i => !draft.has(i.name)).map(i => i.name)];
+        eventSource.on(saved, mark);
         await saveSettings();
+        if (!ok) throw new Error('settings were not saved');
+        sessionStorage.setItem(DONE_KEY, JSON.stringify({ on: todo.filter(i => draft.has(i.name)).length, off: todo.filter(i => !draft.has(i.name)).length }));
         location.reload();
     } catch (e) {
         console.error('[cockpit]', e);
+        ST.extension_settings.disabledExtensions = before;
         busy = '';
         render();
-        say('저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.');
+        say('저장하지 못해서 바꾸지 않았어요. 연결을 확인하고 다시 눌러 주세요.');
+    } finally {
+        eventSource.removeListener(saved, mark);
     }
 }
 
@@ -229,18 +244,23 @@ async function writeDescriptions() {
     if (!todo.length || busy) return;
     const ctx = SillyTavern.getContext();
     if (ctx.onlineStatus === 'no_connection') return say('먼저 API를 연결해 주세요.');
+    if (document.body.dataset.generating) return say('답변을 받는 중이에요. 끝나면 다시 눌러 주세요.');
     const calls = Math.ceil(todo.length / BATCH);
     const ok = await ask(`확장 ${todo.length}개의 설명을 AI로 쓸까요?`, `지금 연결된 AI에게 ${calls}번 물어봐요. 크레딧이 조금 들고, 한 번 쓴 설명은 저장돼요.`, '쓰기');
     if (!ok) return;
     let done = 0;
-    let failed = '';
-    try {
-        for (let n = 0; n < calls; n++) {
-            busy = `설명 쓰는 중… ${n + 1}/${calls}`;
-            render();
-            const part = todo.slice(n * BATCH, (n + 1) * BATCH);
+    let errors = 0;
+    let stopped = false;
+    const stopping = new Promise(resolve => { stop = () => { stopped = true; resolve(null); }; });
+    for (let n = 0; n < calls && !stopped && errors < 2; n++) {
+        busy = `설명 쓰는 중… ${n + 1}/${calls}`;
+        render();
+        const part = todo.slice(n * BATCH, (n + 1) * BATCH);
+        try {
             const data = await Promise.all(part.map(async (i, id) => ({ id, name: i.title, folder: i.folder, readme: await readme(i) })));
-            const reply = await ctx.generateRaw({ systemPrompt: SYSTEM_PROMPT, prompt: JSON.stringify(data), responseLength: 4000 });
+            if (stopped) break;
+            const reply = await Promise.race([ctx.generateRaw({ systemPrompt: SYSTEM_PROMPT, prompt: JSON.stringify(data), responseLength: 4000 }), stopping]);
+            if (stopped) break;
             const text = String(reply);
             const rows = JSON.parse(text.slice(text.indexOf('['), text.lastIndexOf(']') + 1));
             for (const row of rows) {
@@ -252,15 +272,17 @@ async function writeDescriptions() {
                 done++;
             }
             saveSettingsDebounced();
+        } catch (e) {
+            console.error('[cockpit]', e);
+            errors++;
         }
-    } catch (e) {
-        console.error('[cockpit]', e);
-        failed = ' 중간에 오류가 나서 멈췄어요.';
     }
     busy = '';
+    stop = null;
     render();
     const left = todo.length - done;
-    say(`${done}개 썼어요.${failed}${!failed && left ? ` ${left}개는 설명서에 정보가 없어서 못 썼어요.` : ''}`);
+    const why = stopped ? '중간에 멈췄어요.' : errors ? 'AI 답을 못 읽은 게 있어요. 다시 누르면 남은 것만 써요.' : left ? `${left}개는 소개 파일에 정보가 없어서 못 썼어요.` : '';
+    say(`${done}개 썼어요. ${why}`.trim());
 }
 
 /* ---------- dialog ---------- */
@@ -360,7 +382,7 @@ function detailOf(item) {
             btn('취소', () => { view.edit = false; render(); }),
             btn('저장', () => save(input.value.trim()), '.dg-main')));
     }
-    const meta = [item.version && `v${item.version}`, item.author, `폴더 ${item.folder}`, item.by === 'ai' && 'AI가 쓴 설명', item.by === 'me' && '내가 쓴 설명'].filter(Boolean).join(' · ');
+    const meta = [item.original, item.version && `v${item.version}`, item.author, `폴더 ${item.folder}`, item.by === 'ai' && 'AI가 쓴 설명', item.by === 'me' && '내가 쓴 설명'].filter(Boolean).join(' · ');
     return h('div.dg-detail', {},
         item.off && h('p.dg-note', {}, icon('fa-triangle-exclamation'), h('span', {}, `끄기 전에: ${item.off}`)),
         h('p.dg-meta', {}, meta),
@@ -419,7 +441,7 @@ function setsBar() {
 function visibleItems() {
     const q = view.query.trim().toLowerCase();
     return items.filter(i => (view.filter === 'all' || (view.filter === 'on') === draft.has(i.name))
-        && (!q || `${i.title} ${i.folder} ${i.desc} ${i.author}`.toLowerCase().includes(q)));
+        && (!q || `${i.title} ${i.original || ''} ${i.folder} ${i.desc} ${i.author}`.toLowerCase().includes(q)));
 }
 
 function listOf() {
@@ -433,6 +455,10 @@ function listOf() {
     }).filter(Boolean);
 }
 
+const noteOf = w => h('p.dg-note', {}, icon('fa-triangle-exclamation'),
+    h('span', {}, h('b', {}, w.title), ` ${w.text}`),
+    w.need && btn('같이 켜기', () => { draft.add(w.need); render(); }, '.dg-link', { disabled: !!busy }));
+
 function footer() {
     const list = changes();
     if (!list.length && !busy) return null;
@@ -441,10 +467,11 @@ function footer() {
     const diff = list.reduce((n, i) => n + (draft.has(i.name) ? i.size : -i.size), 0);
     const notes = warnings();
     return h('footer.dg-foot', {},
-        notes.length && h('div.dg-warns', {}, notes.map(([t, text]) => h('p.dg-note', {}, icon('fa-triangle-exclamation'), h('span', {}, h('b', {}, t), ` ${text}`)))),
+        notes.length && h('div.dg-warns', {}, notes.map(noteOf)),
         h('div.dg-footline', {},
             h('span.dg-sum', {}, busy || [on && `${on}개 켜기`, off && `${off}개 끄기`].filter(Boolean).join(' · '),
                 !busy && Math.abs(diff) > 10240 && h('small', {}, `받는 파일 ${sizeText(Math.abs(diff))} ${diff < 0 ? '줄어요' : '늘어요'}`)),
+            stop && btn('멈추기', () => stop?.()),
             !busy && btn('되돌리기', () => { draft = new Set(items.filter(i => isOn(i.name)).map(i => i.name)); view.pick = null; render(); }),
             !busy && btn('적용하고 새로고침', apply, '.dg-main')));
 }
@@ -494,6 +521,8 @@ function render() {
     if (!dialog) return;
     const body = dialog.querySelector('.dg-main-slot');
     const chips = body.querySelector('.dg-chips')?.scrollLeft || 0;
+    const focused = document.activeElement?.closest?.('.dg-item')?.dataset.name;
+    const onSwitch = document.activeElement?.matches?.('.dg-switch input');
     const onItems = items.filter(i => draft.has(i.name));
     const blank = items.filter(i => !i.desc).length;
     const tab = (id, label, n) => h(`button${view.filter === id ? '.dg-on' : ''}`, { type: 'button', 'aria-pressed': String(view.filter === id), onclick: () => { view.filter = id; render(); } }, label, h('small', {}, String(n)));
@@ -506,12 +535,15 @@ function render() {
             h('div.dg-toolrow', {},
                 h('div.dg-tabs', {}, tab('all', '전체', items.length), tab('on', '켜짐', onItems.length), tab('off', '꺼짐', items.length - onItems.length)),
                 btn(view.sort === 'kind' ? '종류별' : '큰 파일부터', () => { view.sort = view.sort === 'kind' ? 'size' : 'kind'; render(); }, '.dg-sort', { title: '정렬 바꾸기' }))),
+        // With nothing changed there is no footer, so standing problems are explained here.
+        ...(!changes().length && !busy ? [h('div.dg-standing', {}, warnings().map(noteOf))].filter(e => e.childElementCount) : []),
         ...(blank && !view.query ? [h('div.dg-blank', {}, h('span', {}, `설명이 없는 확장 ${blank}개`), btn('AI로 설명 쓰기', writeDescriptions, '', { disabled: !!busy }))] : []),
         h('div.dg-list', {}, listOf()),
     );
     dialog.querySelector('.dg-sort').prepend(icon('fa-arrow-down-wide-short'));
     dialog.querySelector('.dg-footslot').replaceChildren(...[footer()].filter(Boolean));
     body.querySelector('.dg-chips').scrollLeft = chips;
+    if (focused && !view.edit) [...body.querySelectorAll('.dg-item')].find(e => e.dataset.name === focused)?.querySelector(onSwitch ? '.dg-switch input' : '.dg-info')?.focus({ preventScroll: true });
 }
 
 async function openDialog() {
@@ -532,6 +564,9 @@ async function openDialog() {
             h('button.dg-close', { type: 'button', title: '닫기', 'aria-label': '닫기', onclick: tryClose }, icon('fa-xmark'))),
         h('div.dg-body', {}, buildPanel(), h('div.dg-main-slot', {})), h('div.dg-footslot', {}), h('div.dg-toast', { role: 'status' }));
     dialog.addEventListener('cancel', e => { e.preventDefault(); tryClose(); });
+    // Android's back button can close a dialog without asking, so always clean up.
+    const self = dialog;
+    dialog.addEventListener('close', () => { stop?.(); self.remove(); if (dialog === self) dialog = null; });
     let downOutside = false;
     dialog.addEventListener('pointerdown', e => { downOutside = e.target === dialog; });
     dialog.addEventListener('click', e => { if (downOutside && e.target === dialog) tryClose(); });
@@ -546,14 +581,13 @@ async function openDialog() {
 }
 
 async function tryClose() {
-    if (busy || !dialog) return;
+    if (!dialog) return;
+    if (busy) return say(stop ? '설명을 쓰는 중이에요. 닫으려면 먼저 멈춰 주세요.' : '적용하는 중이에요. 잠깐만요.');
     const open = dialog.querySelector('.dg-ask');
     if (open) return open.querySelector('.dg-btn').click();
     const n = changes().length;
     if (n && !await ask('바꾼 걸 적용하지 않고 닫을까요?', `스위치 ${n}개가 원래대로 돌아가요.`, '닫기')) return;
-    dialog.close();
-    dialog.remove();
-    dialog = null;
+    dialog?.close();
 }
 
 /* ---------- entry points ---------- */
@@ -580,5 +614,10 @@ function buildEntry() {
 buildEntry();
 {
     const { eventSource, event_types, eventTypes } = SillyTavern.getContext();
-    eventSource.on((event_types || eventTypes).APP_READY, buildEntry);
+    eventSource.on((event_types || eventTypes).APP_READY, () => {
+        buildEntry();
+        const done = JSON.parse(sessionStorage.getItem(DONE_KEY) || 'null');
+        sessionStorage.removeItem(DONE_KEY);
+        if (done) toastr.success([done.on && `${done.on}개 켰어요.`, done.off && `${done.off}개 껐어요.`].filter(Boolean).join(' '), '콕피트');
+    });
 }

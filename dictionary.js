@@ -1,5 +1,5 @@
 // Built-in Korean descriptions. Key = folder (repository) name, matched without case or punctuation.
-// c: category, d: one-line description, off: what to know before turning it off
+// c: category, d: one-line description, n: title to show instead of a Chinese one, off: what to know before turning it off
 export const CATEGORIES = {
     memory: ['기억', 'fa-brain'],
     translate: ['번역', 'fa-language'],
@@ -89,7 +89,7 @@ export const DICTIONARY = {
     'Extension-Speech-Recognition': { c: 'media', d: '말로 하면 글로 바꿔 입력해요' },
 
     // tools
-    'JS-Slash-Runner': { c: 'tool', d: '태번 헬퍼(酒馆助手). 스크립트를 돌리고 채팅 안에 HTML 화면을 그려줘요', off: '태번 헬퍼에 넣은 스크립트와 HTML 상태창이 모두 멈춰요.' },
+    'JS-Slash-Runner': { c: 'tool', n: '태번 헬퍼', d: '스크립트를 돌리고 채팅 안에 HTML 화면을 그려줘요', off: '태번 헬퍼에 넣은 스크립트와 HTML 상태창이 모두 멈춰요.' },
     'SillyTavern-LALib': { c: 'tool', d: '슬래시 명령어를 늘려줘요. 퀵 리플라이가 이걸 필요로 할 때가 있어요' },
     'credit-meter': { c: 'tool', d: '크레딧 미터. API 크레딧이 얼마나 남았는지 보여줘요' },
     'quickstart': { c: 'tool', d: '빠른 시동. 확장 파일을 한꺼번에 미리 받아 로딩을 줄여요' },
