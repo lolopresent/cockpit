@@ -18,10 +18,18 @@ const css = c => `rgb(${c.map(v => Math.round(v)).join(',')})`;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const dither = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
 
-/** Night colours, leaning towards the theme's accent. */
-export function palette(accent) {
+/** Night in space or a bright morning, both leaning towards the theme's accent. */
+export function palette(accent, day = false) {
     const top = Math.max(...accent, 1);
     const vivid = lerp(accent.map(v => v / top * 255), [255, 255, 255], 0.18);
+    if (day) {
+        const strong = lerp(accent, [0, 0, 0], Math.max(0, (accent[0] * 0.3 + accent[1] * 0.59 + accent[2] * 0.11) / 255 - 0.5));
+        return {
+            day, vivid, glow: css(strong), soft: css(lerp(strong, [255, 255, 255], 0.45)), faint: css(lerp(strong, [244, 242, 236], 0.84)), number: '#22262e',
+            void: '#ffffff', line: '#7d7a76', deep: '#d6d3cd', hull: '#e8e6e1', face: '#f5f4f0', edge: '#ffffff', shine: '#ffffff',
+            screen: '#fffdf8', dim: '#66635e', text: '#3c4048', amber: '#ffb03b', alert: '#ff6b61',
+        };
+    }
     const hull = t => css(lerp(t, vivid, 0.1));
     return {
         vivid, glow: css(vivid), soft: css(lerp(vivid, [12, 18, 40], 0.45)), faint: css(lerp(vivid, [12, 18, 40], 0.8)),
@@ -93,8 +101,8 @@ export function scenery(c, W, height, desk, tone) {
     const cy = desk - Math.min(15, Math.round(desk * 0.36)) + R;
     const low = desk < 50; // a low window gets a smaller moon and no sight
     const [a, b] = rows(shape);
-    const bands = [[7, 10, 26], [10, 15, 40], [15, 22, 58], [21, 31, 78]];
-    const [rim, sea, deep] = [lerp(tone.vivid, [255, 255, 255], 0.55), lerp(tone.vivid, [20, 60, 140], 0.45), lerp(tone.vivid, [10, 22, 70], 0.78)];
+    const bands = tone.day ? [[255, 178, 140], [255, 199, 152], [255, 220, 172], [255, 239, 204]] : [[7, 10, 26], [10, 15, 40], [15, 22, 58], [21, 31, 78]];
+    const [rim, sea, deep] = tone.day ? [[255, 255, 255], [255, 249, 240], [255, 229, 210]] : [lerp(tone.vivid, [255, 255, 255], 0.55), lerp(tone.vivid, [20, 60, 140], 0.45), lerp(tone.vivid, [10, 22, 70], 0.78)];
     for (let y = a; y < b; y++) {
         const s = span(shape, y);
         for (let x = s[0]; x < s[1]; x++) {
@@ -113,10 +121,19 @@ export function scenery(c, W, height, desk, tone) {
             px(x, y, 1, 1, css(color));
         }
     }
+    if (tone.day) {
+        const clouds = low ? [[0.23, 8, 0.62], [0.45, 5, 0.45], [0.62, 10, 0.5]] : [[0.24, 24, 1.25], [0.4, 50, 0.8], [0.68, 44, 1.1], [0.84, 62, 0.9]];
+        for (const [at, down, k] of clouds) for (const [dx, dy, size] of [[0, 0, 7], [9, 2, 6], [-9, 3, 5], [17, 4, 4], [-16, 5, 3]]) for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) {
+            const depth = dy * k + y;
+            const [cx, py] = [Math.round(W * at + dx * k) + x, Math.round(a + down + dy * k) + y];
+            const s = span(shape, py);
+            if (x * x + y * y < (size * k) ** 2 && depth < 5 * k && py >= a && s && cx >= s[0] && cx < s[1]) px(cx, py, 1, 1, depth > 2.4 * k ? '#ffe3cf' : '#ffffff');
+        }
+    }
     // stars: the same sky every time
     let seed = 7;
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < W * desk / (low ? 130 : 230); i++) {
+    for (let i = 0; !tone.day && i < W * desk / (low ? 130 : 230); i++) {
         const y = a + 2 + Math.floor(rand() * (desk - a - 12));
         const s = span(shape, y);
         const x = s[0] + 2 + Math.floor(rand() * (s[1] - s[0] - 4));
@@ -125,14 +142,14 @@ export function scenery(c, W, height, desk, tone) {
         px(x, y, 1, 1, big ? '#ffffff' : rand() > 0.5 ? '#aebcf0' : '#66749f');
         if (big) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) px(x + dx, y + dy, 1, 1, '#55639a');
     }
-    // moon
+    // moon, or the sun by day
     const [mx, my] = [Math.round(W * 0.775), a + (low ? 7 : 13)];
     const mr = low ? 4 : 6;
     for (let y = -mr; y <= mr; y++) for (let x = -mr; x <= mr; x++) {
         if (x * x + y * y > mr * mr + 4) continue;
-        px(mx + x, my + y, 1, 1, (x - mr / 2) ** 2 + (y - mr / 3) ** 2 < mr * mr - 2 && x + y > 0 ? '#7f86b4' : '#e9e6f5');
+        px(mx + x, my + y, 1, 1, (x - mr / 2) ** 2 + (y - mr / 3) ** 2 < mr * mr - 2 && x + y > 0 ? (tone.day ? '#ffe08a' : '#7f86b4') : tone.day ? '#fff6cf' : '#e9e6f5');
     }
-    for (const [x, y, w] of low ? [[-2, -1, 1], [-1, 2, 1]] : [[-3, -2, 2], [0, 1, 2], [-4, 2, 1], [1, -4, 1]]) px(mx + x, my + y, w, 1, '#b9bbdc');
+    for (const [x, y, w] of low ? [[-2, -1, 1], [-1, 2, 1]] : [[-3, -2, 2], [0, 1, 2], [-4, 2, 1], [1, -4, 1]]) px(mx + x, my + y, w, 1, tone.day ? '#ffedb0' : '#b9bbdc');
     // sight, when there is room for it above the planet
     if (!low) {
         const sy = a + Math.round((desk - a) * 0.42);
@@ -189,10 +206,10 @@ export function lamp(p, x, y, w, h, label, n, color, tone) {
     else p.px(x + w - 10, top + 4, 4, 1, ink);
 }
 
-export function createDash(canvas, accent) {
+export function createDash(canvas, accent, day) {
     const c = canvas.getContext('2d');
     const p = painter(c);
-    const tone = palette(accent);
+    const tone = palette(accent, day);
     const back = document.createElement('canvas');
     let W = 0;
     let shown = { on: 0, size: 0 };
@@ -230,6 +247,7 @@ export function createDash(canvas, accent) {
     }
 
     return {
+        stop() { cancelAnimationFrame(frame); },
         resize() {
             const width = canvas.parentElement.clientWidth;
             if (!width) return;

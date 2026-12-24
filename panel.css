@@ -27,8 +27,10 @@
 .cockpit button { font: inherit; color: inherit; }
 .cockpit :is(button, a, input, textarea):focus-visible { outline: 2px solid var(--dg-point); outline-offset: 2px; }
 
-.cockpit .dg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 10px 10px 18px; }
+.cockpit .dg-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 14px 10px 10px 18px; }
 .cockpit .dg-head h3 { font-weight: 700; line-height: 1.3; }
+/* the space next to the title belongs to the title */
+.cockpit .dg-head > div { margin-right: auto; }
 .cockpit .dg-logo { display: block; height: 34px; width: auto; margin: 0 0 3px -2px; overflow: visible; }
 .cockpit .dg-logo-front { fill: var(--dg-ink); }
 .cockpit .dg-logo-back { fill: var(--dg-point); }

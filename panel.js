@@ -2,10 +2,10 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.14.3';
-import { advise, upside, tipKey } from './advice.js?v=1.14.3';
-import { createDash } from './dash.js?v=1.14.3';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.14.3';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.15.0';
+import { advise, upside, tipKey } from './advice.js?v=1.15.0';
+import { createDash } from './dash.js?v=1.15.0';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.0';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -644,14 +644,37 @@ function logo() {
     return svg;
 }
 
-/** Light text gets a dark sheet and dark text a light one, whatever the theme is. */
+/** Day or night: the person's pick, or whichever the theme already is. Light text gets a dark sheet and the other way round. */
 function matchTheme() {
     const css = getComputedStyle(document.documentElement);
-    const get = name => css.getPropertyValue(name).trim();
-    dialog.style.setProperty('--dg-sheet', brightness(get('--SmartThemeBodyColor') || '#eee') > 0.5 ? '#1c1c1f' : '#fbfaf8');
-    dialog.style.setProperty('--dg-on-point', brightness(get('--SmartThemeQuoteColor') || '#888') > 0.6 ? '#1c1c1f' : '#fff');
+    const get = (name, other) => css.getPropertyValue(name).trim() || other;
+    const own = brightness(get('--SmartThemeBodyColor', '#eee')) > 0.5 ? 'night' : 'day';
+    const sky = ['day', 'night'].includes(settings().sky) ? settings().sky : own;
+    const set = (name, value) => (value ? dialog.style.setProperty(name, value) : dialog.style.removeProperty(name));
+    // Against the theme, the few theme colours used here are swapped inside this window only.
+    const swap = sky !== own && (sky === 'day'
+        ? { ink: '#262e3c', tint: '#fdfdfc', line: 'rgba(120, 130, 150, 0.35)' }
+        : { ink: '#e6e9f2', tint: '#171b26', line: 'rgba(160, 175, 210, 0.28)' });
+    let point = rgbOf(get('--SmartThemeQuoteColor', '#5f9a95'));
+    const light = c => (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
+    if (swap) for (let n = 0; n < 12 && (sky === 'day' ? light(point) > 0.45 : light(point) < 0.55); n++) point = point.map(v => Math.round(sky === 'day' ? v * 0.88 : v + (255 - v) * 0.14));
+    set('--SmartThemeBodyColor', swap && swap.ink);
+    set('--SmartThemeBlurTintColor', swap && swap.tint);
+    set('--SmartThemeBorderColor', swap && swap.line);
+    set('--SmartThemeQuoteColor', swap && `rgb(${point.join(',')})`);
+    set('--dg-sheet', sky === 'night' ? '#1c1c1f' : '#fbfaf8');
+    set('--dg-on-point', light(point) > 0.6 ? '#1c1c1f' : '#fff');
+    dialog.style.colorScheme = sky === 'night' ? 'dark' : 'light';
+    const button = dialog.querySelector('.dg-sky');
+    const next = sky === 'night' ? 'day' : 'night';
+    button.replaceChildren(icon(next === 'day' ? 'fa-cloud-sun' : 'fa-moon'));
+    button.title = next === 'day' ? '낮으로 바꾸기' : '밤으로 바꾸기';
+    button.setAttribute('aria-label', button.title);
+    button.onclick = () => { settings().sky = next === own ? '' : next; saveSettingsDebounced(); matchTheme(); updateDash(); };
+    dash?.stop();
+    dash = createDash(dialog.querySelector('.dg-dash canvas'), point, sky === 'day');
+    dash.resize();
 }
-
 
 /** Tiny element helper: h('div.cls', {props}, ...children). Text is never parsed as HTML. */
 function h(tag, props = {}, ...children) {
@@ -1010,6 +1033,7 @@ export async function openDialog(measured) {
     dialog = h('dialog.cockpit', { 'aria-label': '콕피트' },
         h('header.dg-head', {},
             h('div', {}, h('h3', { 'aria-label': '콕피트' }, logo()), h('span.dg-sub', {}, '나만의 확장 조종석')),
+            h('button.dg-close.dg-sky', { type: 'button' }),
             h('button.dg-close.dg-wand', { type: 'button', 'aria-label': 'AI로 설명 읽기', onclick: () => writeDescriptions() }, icon('fa-wand-magic-sparkles')),
             h('button.dg-close.dg-x', { type: 'button', title: '닫기', 'aria-label': '닫기', onclick: tryClose }, icon('fa-xmark'))),
         h('div.dg-body', {}, h('div.dg-dash', { role: 'img' }, h('canvas')), h('div.dg-main-slot', {})), h('div.dg-bottom', {}, h('div.dg-toast', { role: 'status' }), h('div.dg-footslot', {})));
@@ -1023,13 +1047,11 @@ export async function openDialog(measured) {
     // Keep SillyTavern's own shortcuts and menus from reacting to what happens here.
     for (const type of ['keydown', 'click', 'mousedown', 'touchstart']) dialog.addEventListener(type, e => e.stopPropagation(), { passive: true });
     document.body.append(dialog);
-    matchTheme();
     dialog.showModal();
-    dash = createDash(dialog.querySelector('.dg-dash canvas'), rgbOf(getComputedStyle(document.documentElement).getPropertyValue('--SmartThemeQuoteColor') || '#5f9a95'));
+    matchTheme();
     const watcher = new ResizeObserver(() => dash.resize());
     watcher.observe(dialog.querySelector('.dg-dash'));
     dialog.addEventListener('close', () => watcher.disconnect());
-    dash.resize();
     render();
     readIntros();
     document.activeElement?.blur?.(); // no focus ring before anything is touched
