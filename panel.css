@@ -39,14 +39,9 @@
 .cockpit .dg-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 3px 18px; }
 .cockpit .dg-chips::-webkit-scrollbar { display: none; }
 .cockpit .dg-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 15px; border: 1px solid var(--dg-line); border-radius: 20px; background: var(--dg-soft); cursor: pointer; white-space: nowrap; }
-.cockpit .dg-chip small { opacity: 0.65; }
+.cockpit .dg-chip i { font-size: 0.85em; }
 .cockpit .dg-chip.dg-on { border-color: var(--dg-point); background: color-mix(in srgb, var(--dg-point) 20%, transparent); font-weight: 600; }
 .cockpit .dg-chip.dg-add { border-style: dashed; background: none; color: var(--dg-sub); }
-.cockpit .dg-hint { font-size: 0.88em; color: var(--dg-sub); }
-.cockpit .dg-setline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
-.cockpit .dg-setbtns { display: flex; gap: 14px; margin-left: auto; }
-.cockpit .dg-naming { display: flex; gap: 8px; }
-.cockpit .dg-naming input { flex: 1; min-width: 0; }
 
 /* controls */
 .cockpit .text_pole { width: 100%; margin: 0; min-height: 42px; padding: 8px 12px; border: 1px solid var(--dg-line); border-radius: 10px; background: var(--dg-soft); color: var(--dg-ink); font: inherit; }
@@ -57,19 +52,14 @@
 .cockpit .dg-btn.dg-main { border-color: transparent; background: var(--dg-point); color: var(--dg-on-point, #fff); font-weight: 600; }
 .cockpit .dg-btn.dg-link { min-height: 36px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dg-line); }
 .cockpit .dg-tools { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
-.cockpit .dg-toolrow { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.cockpit .dg-tabs { display: flex; padding: 3px; border-radius: 11px; background: var(--dg-soft); }
-.cockpit .dg-tabs button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 8px; background: none; white-space: nowrap; cursor: pointer; color: var(--dg-sub); font-size: 0.93em; }
+.cockpit .dg-tabs { display: grid; grid-template-columns: repeat(4, auto); padding: 3px; border-radius: 11px; background: var(--dg-soft); }
+.cockpit .dg-tabs button { min-height: 40px; padding: 0 6px; border: 0; border-radius: 8px; background: none; white-space: nowrap; cursor: pointer; color: var(--dg-sub); font-size: 0.93em; }
 .cockpit .dg-tabs small { margin-left: 5px; opacity: 0.75; }
 .cockpit .dg-tabs button.dg-on { background: color-mix(in srgb, var(--dg-ink) 14%, transparent); color: var(--dg-ink); font-weight: 600; }
-.cockpit .dg-sort { border: 0; background: none; padding: 0 4px; }
-.cockpit .dg-blank { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--dg-soft); font-size: 0.95em; }
-
-.cockpit .dg-standing { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, #f2b33d 16%, transparent); }
-.cockpit .dg-note > span { flex: 1; min-width: 0; }
-.cockpit .dg-note .dg-link { min-height: 28px; margin: -3px 0; font-size: 1em; }
-
-.cockpit .dg-profile { flex: 1 0 100%; display: flex; align-items: center; gap: 12px; margin: 0; padding-right: 0; }
+.cockpit .dg-blank { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; margin-top: 12px; padding: 8px 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--dg-point) 13%, transparent); text-align: left; font-size: 0.95em; cursor: pointer; }
+.cockpit .dg-blank span { flex: 1; word-break: keep-all; }
+.cockpit .dg-blank i { color: var(--dg-point); }
+.cockpit .dg-profile { display: flex; align-items: center; gap: 12px; margin: 0; padding-right: 0; }
 .cockpit .dg-profile span { flex: none; font-size: 0.93em; color: var(--dg-sub); }
 .cockpit .dg-profile select {
     flex: 1; min-width: 0; height: 42px; padding-right: 34px; text-overflow: ellipsis;
@@ -82,8 +72,9 @@
 .cockpit .dg-profile option { color: #222; background: #fff; }
 
 /* list */
-.cockpit .dg-kind { display: flex; align-items: center; gap: 8px; margin: 20px 0 8px; font-size: 0.93em; font-weight: 600; color: var(--dg-sub); }
-.cockpit .dg-kind i { width: 1.25em; text-align: center; }
+.cockpit .dg-kind { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 4px; border: 0; background: none; font-size: 0.95em; font-weight: 600; color: var(--dg-sub); text-align: left; cursor: pointer; }
+.cockpit .dg-kind i:first-child { width: 1.25em; text-align: center; }
+.cockpit .dg-kind i:last-child { margin-left: auto; font-size: 0.8em; }
 .cockpit .dg-group { border: 1px solid var(--dg-line); border-radius: 12px; overflow: hidden; }
 .cockpit .dg-list > .dg-group { margin-top: 14px; }
 .cockpit .dg-item + .dg-item { border-top: 1px solid var(--dg-line); }
@@ -116,12 +107,15 @@
 .cockpit .dg-switch input:focus-visible + span { outline: 2px solid var(--dg-point); outline-offset: 2px; }
 
 /* footer, message, question */
+.cockpit .dg-stack { display: flex; flex-direction: column; gap: 8px; }
+.cockpit .dg-foot .dg-main { min-height: 46px; padding: 0 20px; font-size: 1em; }
 .cockpit .dg-foot { border-top: 1px solid var(--dg-line); padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--dg-soft); }
 .cockpit .dg-warns { display: flex; flex-direction: column; gap: 6px; max-height: 26vh; overflow-y: auto; margin-bottom: 12px; }
 .cockpit .dg-footline { display: flex; align-items: center; gap: 8px; }
 .cockpit .dg-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 600; line-height: 1.35; word-break: keep-all; }
 .cockpit .dg-sum small { color: var(--dg-sub); }
-.cockpit .dg-toast { position: absolute; left: 50%; bottom: 84px; width: max-content; max-width: calc(100% - 36px); padding: 10px 16px; border-radius: 12px; background: var(--dg-ink); color: var(--dg-sheet, #1c1c1f); font-size: 0.93em; opacity: 0; transform: translate(-50%, 8px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 3; }
+.cockpit .dg-bottom { position: relative; }
+.cockpit .dg-toast { position: absolute; left: 50%; bottom: calc(100% + 12px); width: max-content; max-width: calc(100% - 36px); padding: 10px 16px; border-radius: 12px; background: var(--dg-ink); color: var(--dg-sheet, #1c1c1f); font-size: 0.93em; opacity: 0; transform: translate(-50%, 8px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 3; }
 .cockpit .dg-toast.dg-show { opacity: 1; transform: translate(-50%, 0); }
 .cockpit .dg-ask { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, 0.45); }
 .cockpit .dg-ask-card { display: flex; flex-direction: column; gap: 10px; width: min(360px, 100%); padding: 20px; border: 1px solid var(--dg-line); border-radius: 16px; background: linear-gradient(var(--SmartThemeBlurTintColor), var(--SmartThemeBlurTintColor)), var(--dg-sheet, #1c1c1f); word-break: keep-all; }
