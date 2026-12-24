@@ -2,6 +2,7 @@
 
 const kb = bytes => (bytes >= 1024 * 1000 ? `${(bytes / 1048576).toFixed(1)}MB` : `${Math.round(bytes / 1024)}KB`);
 const TRIAL = /테스트|시험판|\btest\b|\bbeta\b|베타/i;
+const SPEEDUP = /지연|버벅|최적화|로딩.{0,6}줄|속도.{0,4}(올|높|빠)/;
 const bare = title => title.toLowerCase().replace(/[(（][^)）]*[)）]/g, '').replace(TRIAL, '').replace(/[^\p{L}\p{N}]/gu, '');
 
 /** Built-in features that are on in the list but switched off inside their own settings. */
@@ -48,8 +49,8 @@ export function advise(items, settings, fromAI = []) {
         if (list.length === tip.names.length) add(list, tip.reason);
     }
 
-    // Big files last. Extensions that others depend on are left alone.
-    [...items].filter(i => i.size > 700 * 1024 && !i.off).sort((x, y) => y.size - x.size).slice(0, 5)
+    // Big files last. Extensions that others depend on, or that make things faster, are left alone.
+    [...items].filter(i => i.size > 700 * 1024 && !i.off && !SPEEDUP.test(i.desc)).sort((x, y) => y.size - x.size).slice(0, 5)
         .forEach(i => add([i], `접속할 때마다 ${kb(i.size)}를 받아요. 안 쓰면 끄는 게 빨라요`));
 
     return tips;

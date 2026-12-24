@@ -2,10 +2,10 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.14.0';
-import { advise, upside, tipKey } from './advice.js?v=1.14.0';
-import { createDash } from './dash.js?v=1.14.0';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.14.0';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.14.1';
+import { advise, upside, tipKey } from './advice.js?v=1.14.1';
+import { createDash } from './dash.js?v=1.14.1';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.14.1';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -719,7 +719,7 @@ function rowOf(item, reason = '', tip = true) {
                     changed && h('em', {}, on ? '켤 예정' : '끌 예정')),
                 h(`span.dg-desc${item.desc ? '' : '.dg-none'}`, {}, item.desc || '설명이 없어요'),
                 reason && h('span.dg-why', {}, icon('fa-lightbulb'), h('span', {}, reason)),
-                reason && tip && h('button.dg-btn.dg-link', { type: 'button', onclick: e => { e.stopPropagation(); settings().keep[tipKey([item.name])] = true; draft.add(item.name); saveSettingsDebounced(); render(); } }, '계속 쓸래요')),
+                reason && tip && h('button.dg-btn.dg-link', { type: 'button', onclick: e => { e.stopPropagation(); settings().keep[tipKey([item.name])] = true; draft.add(item.name); saveSettingsDebounced(); render(); } }, icon('fa-check'), '계속 쓰기')),
             h('label.dg-switch', { title: self ? '콕피트는 여기서 끌 수 없어요' : '' },
                 h('input', { type: 'checkbox', checked: on, disabled: self || !!busy, 'aria-label': `${item.title} 켜기`, onchange: e => { e.target.checked ? draft.add(item.name) : draft.delete(item.name); render(); } }),
                 h('span', {})),
@@ -820,15 +820,18 @@ function pairCard(tip, by) {
     const all = tip.names.map(by);
     const left = all.filter(i => draft.has(i.name));
     const hint = left.length === 1 ? `‘${left[0].title}’만 남겨요` : left.length ? '하나만 남기고 꺼 보세요' : '전부 끄기로 했어요';
+    const keep = () => {
+        settings().keep[tip.key] = true;
+        for (const i of all) draft.add(i.name);
+        saveSettingsDebounced();
+        render();
+    };
     return h('div.dg-group.dg-pair', {},
-        h('div.dg-pairhead', {}, h('span.dg-why', {}, icon('fa-lightbulb'), h('span', {}, tip.reason)), h(`small${left.length === 1 ? '.dg-good' : ''}`, {}, hint)),
-        all.map(i => rowOf(i)),
-        h('div.dg-pairfoot', {}, btn(all.length === 2 ? '둘 다 쓸래요' : '다 쓸래요', () => {
-            settings().keep[tip.key] = true;
-            for (const i of all) draft.add(i.name);
-            saveSettingsDebounced();
-            render();
-        }, '.dg-link')));
+        h('div.dg-pairhead', {},
+            h('span.dg-why', {}, icon('fa-lightbulb'), h('span', {}, tip.reason)),
+            h('div.dg-pairask', {}, h(`small${left.length === 1 ? '.dg-good' : ''}`, {}, hint),
+                btn([icon('fa-check'), all.length === 2 ? '둘 다 쓰기' : '다 쓰기'], keep, '.dg-link', { disabled: !!busy }))),
+        all.map(i => rowOf(i)));
 }
 
 function requestBox() {
@@ -877,7 +880,7 @@ function adviceList() {
         group('꺼도 되는 것', sure, left.length > 1 && btn('모두 끄기', () => { for (const a of left) draft.delete(a.names[0]); render(); }, '.dg-link')),
         group('안 쓰면 끄기 좋은 것', maybe),
         !list.length && h('p.dg-empty', {}, '지금은 끄라고 할 만한 게 없어요. 잘 정리돼 있어요.'),
-        hidden > 0 && h('div.dg-stack', {}, btn(`계속 쓰기로 한 제안 ${hidden}개 다시 보기`, () => { settings().keep = {}; saveSettingsDebounced(); render(); }, '.dg-link')),
+        hidden > 0 && h('div.dg-stack', {}, btn([icon('fa-rotate-left'), `숨긴 제안 ${hidden}개 다시 보기`], () => { settings().keep = {}; saveSettingsDebounced(); render(); }, '.dg-link')),
     ].filter(Boolean);
 }
 

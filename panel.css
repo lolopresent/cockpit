@@ -56,7 +56,8 @@
 .cockpit .dg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-height: 40px; margin: 0; padding: 0 14px; border: 1px solid var(--dg-line); border-radius: 10px; background: var(--dg-soft); color: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .cockpit .dg-btn:disabled { opacity: 0.5; cursor: default; }
 .cockpit .dg-btn.dg-main { border-color: transparent; background: var(--dg-point); color: var(--dg-on-point, #fff); font-weight: 700; }
-.cockpit .dg-btn.dg-link { min-height: 36px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dg-line); }
+.cockpit .dg-btn.dg-link { min-height: 32px; padding: 0 12px; border-color: color-mix(in srgb, var(--dg-point) 35%, transparent); border-radius: 16px; background: color-mix(in srgb, var(--dg-point) 8%, transparent); color: var(--dg-point); font-size: 0.88em; font-weight: 700; }
+.cockpit .dg-btn.dg-link > i { font-size: 0.85em; }
 .cockpit .dg-tools { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .cockpit .dg-tabs { display: grid; grid-template-columns: repeat(4, auto); padding: 3px; border-radius: 11px; background: var(--dg-soft); }
 .cockpit .dg-tabs button { min-height: 40px; padding: 0 6px; border: 0; border-radius: 8px; background: none; white-space: nowrap; cursor: pointer; color: var(--dg-sub); }
@@ -91,10 +92,10 @@
 .cockpit .dg-pros p { margin-top: 4px; }
 .cockpit .dg-why { display: flex; gap: 7px; margin-top: 3px; word-break: keep-all; }
 .cockpit .dg-why i { flex: none; margin-top: 0.25em; color: #e0a030; }
-.cockpit .dg-info .dg-link { align-self: flex-start; min-height: 32px; margin-bottom: -6px; color: var(--dg-sub); }
+.cockpit .dg-info .dg-link { align-self: flex-start; margin-top: 8px; }
 .cockpit div.dg-kind { cursor: default; }
-.cockpit .dg-kind .dg-link { margin-left: auto; color: var(--dg-point); }
-.cockpit .dg-list > .dg-stack { margin-top: 16px; }
+.cockpit .dg-kind .dg-link { margin-left: auto; }
+.cockpit .dg-list > .dg-stack { align-items: center; margin-top: 16px; }
 
 /* asking in one's own words */
 .cockpit .dg-askline { display: flex; gap: 8px; margin-top: 14px; }
@@ -106,15 +107,16 @@
 .cockpit .dg-reply { width: fit-content; max-width: 92%; margin: 8px 0 0; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--dg-soft); word-break: keep-all; overflow-wrap: anywhere; }
 .cockpit .dg-made { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-weight: 700; }
 .cockpit .dg-made > i { color: #3da35d; }
-.cockpit .dg-made .dg-link { margin-left: auto; color: var(--dg-point); }
+.cockpit .dg-made .dg-link { margin-left: auto; }
 
 /* extensions that overlap */
 .cockpit .dg-pair + .dg-pair { margin-top: 12px; }
 .cockpit .dg-pairhead { display: flex; flex-direction: column; gap: 3px; padding: 11px 14px; border-bottom: 1px solid var(--dg-line); background: color-mix(in srgb, #f2b33d 13%, transparent); }
 .cockpit .dg-pairhead .dg-why { margin: 0; }
-.cockpit .dg-pairhead small { padding-left: 21px; color: var(--dg-sub); }
-.cockpit .dg-pairhead small.dg-good { color: #2e8b4f; font-weight: 700; }
-.cockpit .dg-pairfoot { padding: 2px 14px; border-top: 1px solid var(--dg-line); }
+.cockpit .dg-pairask { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.cockpit .dg-pairask small { color: var(--dg-sub); }
+.cockpit .dg-pairask .dg-link { background: var(--dg-sheet); }
+.cockpit .dg-pairask small.dg-good { color: #2e8b4f; font-weight: 700; }
 
 /* list */
 .cockpit .dg-kind { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 4px; border: 0; background: none; font-weight: 700; color: var(--dg-sub); text-align: left; cursor: pointer; }
