@@ -48,7 +48,7 @@ export const DICTIONARY = {
     // writing
     'slice-taste': { c: 'writing', d: '조각 프롬 퍼즐. 조각 프롬프트를 프롬프트의 알맞은 자리에 넣어줘요' },
     'parabreak': { c: 'writing', d: '문단 정리. 긴 문단을 나누고 대사를 따로 줄에 둬요' },
-    'ST-Prompt-Template': { c: 'writing', d: '프롬프트와 로어북 안에서 조건문, 변수 같은 코드(EJS)를 쓸 수 있게 해요', off: '이 기능으로 만든 봇이나 프리셋이 제대로 안 돌아가요.' },
+    'ST-Prompt-Template': { c: 'writing', n: '프롬프트 템플릿', d: '프롬프트와 로어북 안에서 조건문, 변수 같은 코드(EJS)를 쓸 수 있게 해요', off: '이 기능으로 만든 봇이나 프리셋이 제대로 안 돌아가요.' },
     'GuidedGenerations-Extension': { c: 'writing', d: '다음 답변의 방향을 짧게 지시하거나 고쳐 쓰게 하는 버튼 모음' },
     'rewrite-extension': { c: 'writing', d: '메시지에서 고른 부분만 다시 쓰거나 줄이거나 늘려요' },
     'SillyTavern-MoreFlexibleContinues': { c: 'writing', d: '이어쓰기를 되돌리거나 다시 뽑을 수 있게 해요' },
