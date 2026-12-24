@@ -57,9 +57,6 @@
 .cockpit .dg-tabs button { min-height: 40px; padding: 0 6px; border: 0; border-radius: 8px; background: none; white-space: nowrap; cursor: pointer; color: var(--dg-sub); }
 .cockpit .dg-tabs small { margin-left: 5px; opacity: 0.75; }
 .cockpit .dg-tabs button.dg-on { background: color-mix(in srgb, var(--dg-ink) 14%, transparent); color: var(--dg-ink); font-weight: 600; }
-.cockpit .dg-blank { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; margin-top: 12px; padding: 8px 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--dg-point) 13%, transparent); text-align: left; cursor: pointer; }
-.cockpit .dg-blank span { flex: 1; word-break: keep-all; }
-.cockpit .dg-blank i { color: var(--dg-point); }
 .cockpit .dg-reading { display: flex; align-items: center; gap: 10px; min-height: 46px; margin-top: 12px; padding: 0 14px; color: var(--dg-sub); }
 .cockpit .dg-reading i { animation: fa-spin 1.2s linear infinite; }
 .cockpit .dg-profile { display: flex; align-items: center; gap: 12px; margin: 0; padding-right: 0; }
@@ -73,6 +70,26 @@
         var(--dg-soft);
 }
 .cockpit .dg-profile option { color: #222; background: #fff; }
+
+.cockpit .dg-head > div { flex: 1; min-width: 0; }
+.cockpit .dg-wand { position: relative; color: var(--dg-point); }
+.cockpit .dg-wand:disabled { opacity: 0.4; }
+.cockpit .dg-wand.dg-dot::after { content: ''; position: absolute; top: 9px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: #ff5d5d; }
+.cockpit .dg-tall { flex-direction: column; gap: 1px; padding: 9px 14px; }
+.cockpit .dg-tall small { opacity: 0.7; }
+
+/* suggestions */
+.cockpit .dg-pros { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; padding: 14px; border-radius: 12px; background: color-mix(in srgb, var(--dg-point) 10%, transparent); word-break: keep-all; }
+.cockpit .dg-pros b { font-weight: inherit; margin-bottom: 2px; }
+.cockpit .dg-pros span { display: flex; gap: 8px; color: var(--dg-sub); }
+.cockpit .dg-pros i { color: var(--dg-point); margin-top: 0.25em; }
+.cockpit .dg-pros p { margin-top: 4px; }
+.cockpit .dg-why { display: flex; gap: 7px; margin-top: 3px; word-break: keep-all; }
+.cockpit .dg-why i { flex: none; margin-top: 0.25em; color: #e0a030; }
+.cockpit .dg-info .dg-link { align-self: flex-start; min-height: 32px; margin-bottom: -6px; color: var(--dg-sub); }
+.cockpit div.dg-kind { cursor: default; }
+.cockpit .dg-kind .dg-link { margin-left: auto; color: var(--dg-point); }
+.cockpit .dg-list > .dg-stack { margin-top: 16px; }
 
 /* list */
 .cockpit .dg-kind { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 4px; border: 0; background: none; font-weight: 600; color: var(--dg-sub); text-align: left; cursor: pointer; }
@@ -92,12 +109,12 @@
 .cockpit .dg-none { opacity: 0.75; }
 .cockpit .dg-off .dg-title { font-weight: 500; color: var(--dg-sub); }
 .cockpit .dg-changed { background: color-mix(in srgb, var(--dg-point) 9%, transparent); }
-.cockpit .dg-size { flex: none; color: var(--dg-sub); font-variant-numeric: tabular-nums; }
 .cockpit .dg-detail { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
 .cockpit .dg-meta { word-break: keep-all; color: var(--dg-sub); overflow-wrap: anywhere; }
 .cockpit .dg-row, .cockpit .dg-row-end { display: flex; flex-wrap: wrap; gap: 8px; }
 .cockpit .dg-row-end { justify-content: flex-end; }
 .cockpit .dg-note { display: flex; gap: 8px; word-break: keep-all; }
+.cockpit .dg-note i.fa-circle-check { color: #3da35d; }
 .cockpit .dg-note i { flex: none; margin-top: 0.25em; color: #e0a030; }
 .cockpit .dg-empty { padding: 40px 0; text-align: center; color: var(--dg-sub); }
 
