@@ -1,7 +1,7 @@
 // 🛩️ 콕피트 (cockpit)
 // Kept tiny on purpose: it only adds two buttons. The panel, its styles and the
 // dictionary are downloaded when the panel is opened for the first time.
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 const sizes = new Map(); // extension -> Map(path -> bytes), measured while the page loads
 let panel = null;
 
@@ -20,51 +20,60 @@ const observer = new PerformanceObserver(list => {
 });
 observer.observe({ type: 'resource', buffered: true });
 
+// The version is part of every address, so files of two versions can never mix after an update.
 function loadPanel() {
-    panel ??= Promise.all([
-        import('./panel.js'),
+    const again = panel === false ? `&retry=${Date.now()}` : ''; // a failed file is remembered by its address
+    return panel ||= Promise.all([
+        import(`./panel.js?v=${VERSION}${again}`),
         new Promise((resolve, reject) => {
             const link = document.createElement('link');
             link.rel = 'stylesheet';
-            link.href = new URL('./panel.css', import.meta.url).href;
+            link.href = new URL(`./panel.css?v=${VERSION}${again}`, import.meta.url).href;
             link.onload = resolve;
-            link.onerror = reject;
+            link.onerror = () => reject(new Error('panel.css'));
             document.head.append(link);
         }),
     ]).then(([module]) => module);
-    return panel;
 }
 
+let opening = false;
+
 async function open() {
+    if (opening) return;
+    opening = true;
+    const waiting = document.querySelectorAll('.cockpit-open');
+    waiting.forEach(el => el.classList.add('cockpit-wait'));
     try {
         await (await loadPanel()).openDialog(sizes);
     } catch (e) {
         console.error('[cockpit]', e);
-        panel = null;
-        toastr.error('화면을 불러오지 못했어요. 연결을 확인하고 다시 눌러 주세요.', '콕피트');
+        panel = false;
+        toastr.error('화면을 불러오지 못했어요. 한 번 더 누르거나 새로고침해 주세요.', '콕피트');
     }
+    opening = false;
+    waiting.forEach(el => el.classList.remove('cockpit-wait'));
 }
 
 function addButtons() {
     const host = document.getElementById('extensions_settings2');
     if (host && !document.getElementById('cockpit_settings')) {
+        // Looks like every other extension's row, but one tap opens the panel.
         host.insertAdjacentHTML('beforeend', `
 <div id="cockpit_settings" class="extension_settings"><div class="inline-drawer">
-  <div class="inline-drawer-toggle inline-drawer-header">
+  <div class="inline-drawer-toggle inline-drawer-header cockpit-open interactable" role="button" tabindex="0" title="콕피트 열기">
     <b><i class="fa-solid fa-jet-fighter"></i> 콕피트 <small>v${VERSION}</small></b>
-    <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+    <div class="inline-drawer-icon fa-solid fa-circle-chevron-right"></div>
   </div>
-  <div class="inline-drawer-content"><div class="dg-entry">
-    <span>깔린 확장이 뭐 하는 건지 보고, 묶음으로 켜고 꺼요.</span>
-    <button type="button" class="menu_button">콕피트 열기</button>
-  </div></div>
 </div></div>`);
-        document.querySelector('#cockpit_settings .menu_button').addEventListener('click', open);
+        const row = document.querySelector('#cockpit_settings .cockpit-open');
+        // It carries the drawer classes for the theme's sake; stopping here keeps SillyTavern from unfolding it.
+        row.addEventListener('click', e => { e.stopPropagation(); open(); });
+        row.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
     }
     const menu = document.getElementById('extensionsMenu');
     if (menu && !document.getElementById('cockpit_wand')) {
         menu.insertAdjacentHTML('beforeend', `
-<div id="cockpit_wand" class="list-group-item flex-container flexGap5 interactable" tabindex="0">
+<div id="cockpit_wand" class="cockpit-open list-group-item flex-container flexGap5 interactable" tabindex="0">
   <div class="fa-solid fa-jet-fighter extensionsMenuExtensionButton"></div><span>콕피트</span>
 </div>`);
         document.getElementById('cockpit_wand').addEventListener('click', open);

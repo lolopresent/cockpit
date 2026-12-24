@@ -1,5 +1,5 @@
 // Reads an extension's own introduction (manifest description or README) and turns it into one short line.
-const NOISE = /설치|업데이트|재배포|배포|출처|허용|상업적|비공식|감사|누르면|눌러|열기|탭하면|라이[선센]스|저작권|버전|변경|주소|요구|필요합니다|주의|경고|문의|install|update|licen[cs]e|copyright|version|require|warning|note:|contents|changelog|screenshot|discord|ko-?fi|buy me|deprecated|no longer|maintain|distribut|credit the|affiliat|this guide|walk you|click |fork of|settings? panel|inspired|thanks|安装|更新|许可|版本|警告/i;
+const NOISE = /설치\s?(방법|법|후|하세요|해\s?주|하려|시\b|하고|:|$)|업데이트|재배포|배포|출처|허용|상업적|비공식|감사|누르면|눌러|열기|탭하면|메뉴 맨|햄버거|왼쪽 아래|오른쪽 위|라이[선센]스|저작권|버전|변경|주소|요구|필요합니다|주의|경고|문의|install|update|licen[cs]e|copyright|version|require|warning|note:|contents|changelog|screenshot|discord|ko-?fi|buy me|deprecated|no longer|maintain|distribut|credit the|affiliat|this guide|walk you|click |fork of|settings? panel|inspired|thanks|安装|更新|许可|版本|警告/i;
 const ABOUT = /확장|플러그인|해\s?주는|보여|도와|있게|있습니다|있어요|합니다|해요|extension|plugin|adds?\b|allows?|lets? you|provides?|helps?|enables?|shows?|enhances?|插件|扩展|支持|提供/i;
 const SELF = /이 확장|확장(입니다|이에요|프로그램)|this extension|extension (for|that|to)|extension is|A SillyTavern|扩展|插件/i;
 const HANGUL = /[가-힣]/g;
@@ -19,6 +19,16 @@ function lines(markdown) {
         .split('\n').map(x => x.trim());
 }
 
+const EMPTY = /실리\s?태번|실리|silly\s?tavern|\bST\b|확장|프로그램|플러그인|extension|plugin|add-?on|기능|이에요|예요|입니다|이다|있어요|있습니다|위한|전용|용|새로운|간단한|작은|\b(an?|the|for|is|this|simple|small|my|new)\b|扩展|插件|酒馆/gi;
+
+/** False for lines that only repeat the name or say "a SillyTavern extension". */
+export function informs(text, title = '') {
+    let rest = text.toLowerCase();
+    for (const word of title.toLowerCase().split(/[^\p{L}\p{N}]+/u)) if (word.length > 1) rest = rest.replaceAll(word, ' ');
+    const letters = (rest.replace(EMPTY, ' ').match(/\p{L}/gu) || []).length;
+    return letters >= (/[가-힣一-龥ぁ-ヶ]/.test(text) ? 5 : 12);
+}
+
 const tidy = s => s.replace(/^[>\-*+•\s]+|^\d+[.)]\s+/g, '').replace(/[*_`~]{1,3}/g, '').replace(/^[^\p{L}\p{N}"“‘'(]+/u, '').replace(/\s+/g, ' ').trim();
 
 const sentences = text => (text.match(/.{6,}?(?:[.!?](?=\s|$)|[。！？]|$)/gu) || [text]).slice(0, 3).map(x => x.trim());
@@ -29,7 +39,7 @@ export function clip(s, max = 80) {
 }
 
 /** The line that best says what the extension does, or ''. */
-export function introOf(markdown) {
+export function introOf(markdown, title = '') {
     const found = [];
     let heading = '';
     let paragraph = [];
@@ -43,7 +53,7 @@ export function introOf(markdown) {
         sentences(tidy(raw)).forEach((text, n) => {
             const letters = (text.match(/\p{L}/gu) || []).length;
             const wide = /[가-힣一-龥ぁ-ヶ]/.test(text);
-            if (letters < (wide ? 8 : 20) || letters < text.length * 0.5 || /https?:|\.(js|css|json|md)\b/.test(text)) return;
+            if (letters < (wide ? 8 : 20) || letters < text.length * 0.5 || !informs(text, title) || /→|▸|➜/.test(text) || /https?:|\.(js|css|json|md)\b/.test(text)) return;
             let score = 30 - at * 3 - n * 4;
             if (NOISE.test(text)) score -= 25;
             if (NOISE.test(heading)) score -= 20;
@@ -95,11 +105,8 @@ export function kindOf(title, text) {
     return 'tool';
 }
 
-/** First sentence, or two when the first is only a few words. */
-export function firstOf(text) {
-    const [first, second] = sentences(text);
-    return first.length < 10 && second ? `${first} ${second}` : first;
-}
+/** The first sentence that says something, for a manifest's own description. */
+export const firstOf = (text, title) => (text.length < 8 ? '' : sentences(text).find(x => informs(x, title) && !/→|▸/.test(x)) || '');
 
 /* ---------- one voice: short, ending in "-요" ---------- */
 

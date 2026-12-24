@@ -2,9 +2,9 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js';
-import { createDash } from './dash.js';
-import { introOf, isKorean, kindOf, clip, firstOf, polish } from './readme.js';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.8.1';
+import { createDash } from './dash.js?v=1.8.1';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs } from './readme.js?v=1.8.1';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -246,20 +246,20 @@ async function toKorean(list) {
 /** Fills missing descriptions from each extension's manifest or README. No AI involved. */
 async function readIntros() {
     const store = about();
-    const todo = items.filter(i => !i.system && (!i.desc || i.by === 'readme') && store[i.name]?.v !== `3:${i.version}`);
+    const todo = items.filter(i => !i.system && (!i.desc || i.by === 'readme') && store[i.name]?.v !== `4:${i.version}`);
     if (!todo.length || reading) return;
     reading = true;
     render();
     const foreign = [];
     const keep = (item, text, final = true) => {
-        store[item.name] = { v: final ? `3:${item.version}` : '', d: polish(text), c: text ? kindOf(item.title, text) : 'etc' };
+        store[item.name] = { v: final ? `4:${item.version}` : '', d: informs(polish(text), item.title) ? polish(text) : '', c: text ? kindOf(item.title, text) : 'etc' };
         describe(item);
     };
     try {
         const queue = [...todo];
         await Promise.all(Array.from({ length: 6 }, async () => {
             for (let item; (item = queue.shift());) {
-                const text = item.intro.length >= 8 ? firstOf(item.intro.replace(/\s+/g, ' ')) : introOf(await readmeOf(item));
+                const text = firstOf(item.intro.replace(/\s+/g, ' '), item.title) || introOf(await readmeOf(item), item.title);
                 if (!text || isKorean(text)) keep(item, text);
                 else foreign.push([item, text]);
             }
@@ -706,7 +706,9 @@ function render() {
 }
 
 export async function openDialog(measured) {
-    if (dialog) return;
+    if (dialog?.open) return;
+    dialog?.remove(); // left over from an opening that failed
+    dialog = null;
     sizes = measured;
     view = freshView();
     await collect();

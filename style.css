@@ -1,4 +1,6 @@
-/* 🛩️ 콕피트 — only the settings entry; the panel's own styles are in panel.css */
-#cockpit_settings .dg-entry { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; }
-#cockpit_settings .dg-entry .menu_button { flex: none; width: auto; margin: 0; padding: 8px 14px; white-space: nowrap; }
-#cockpit_settings small { opacity: 0.7; font-weight: normal; }
+/* 🛩️ 콕피트 — only the two buttons; the panel's own styles are in panel.css */
+#cockpit_settings .cockpit-open { cursor: pointer; }
+#cockpit_settings small { opacity: 0.6; font-weight: normal; }
+.cockpit-wait { opacity: 0.55; pointer-events: none; }
+.cockpit-wait .inline-drawer-icon::before, .cockpit-wait .extensionsMenuExtensionButton::before { content: '\f110'; }
+.cockpit-wait .inline-drawer-icon, .cockpit-wait .extensionsMenuExtensionButton { animation: fa-spin 1s linear infinite; }
