@@ -30,41 +30,9 @@
 .cockpit .dg-close { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; font-size: 1.2em; cursor: pointer; }
 .cockpit .dg-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 20px; }
 
-/* instrument panel */
-.cockpit .dg-panel {
-    display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; gap: 8px;
-    margin-bottom: 14px; padding: 12px 10px 10px;
-    border: 1px solid var(--dg-line); border-radius: 14px;
-    /* four screws in the corners of the panel */
-    background:
-        radial-gradient(circle at 9px 9px, var(--dg-line) 2.5px, transparent 3px),
-        radial-gradient(circle at calc(100% - 9px) 9px, var(--dg-line) 2.5px, transparent 3px),
-        radial-gradient(circle at 9px calc(100% - 9px), var(--dg-line) 2.5px, transparent 3px),
-        radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), var(--dg-line) 2.5px, transparent 3px),
-        var(--dg-soft);
-}
-.cockpit .dg-dial { --v: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; font-size: 0.82em; color: var(--dg-sub); white-space: nowrap; }
-.cockpit .dg-face { position: relative; width: 88px; height: 78px; overflow: hidden; }
-/* scale: 25 ticks over 240 degrees */
-.cockpit .dg-face::before, .cockpit .dg-face::after { content: ''; position: absolute; left: 0; top: 0; width: 88px; height: 88px; border-radius: 50%; }
-.cockpit .dg-face::before {
-    background: repeating-conic-gradient(from 239deg, var(--dg-sub) 0 2deg, transparent 2deg 10deg);
-    -webkit-mask: conic-gradient(from 239deg, #000 0 242deg, transparent 0), radial-gradient(circle, transparent 36px, #000 37px 43px, transparent 44px);
-    mask: conic-gradient(from 239deg, #000 0 242deg, transparent 0), radial-gradient(circle, transparent 36px, #000 37px 43px, transparent 44px);
-    -webkit-mask-composite: source-in; mask-composite: intersect;
-}
-.cockpit .dg-face::after {
-    background: conic-gradient(from 240deg, var(--dg-point) calc(var(--v) * 240deg), var(--dg-line) 0 240deg, transparent 0);
-    -webkit-mask: radial-gradient(circle, transparent 31px, #000 32px 34px, transparent 35px);
-    mask: radial-gradient(circle, transparent 31px, #000 32px 34px, transparent 35px);
-}
-.cockpit .dg-needle { position: absolute; left: 43px; top: 6px; width: 2px; height: 38px; border-radius: 1px; background: linear-gradient(var(--dg-point) 34%, transparent 34%); transform-origin: 50% 100%; transform: rotate(calc(-120deg + var(--v) * 240deg)); transition: transform 0.7s cubic-bezier(0.3, 1.25, 0.5, 1); }
-.cockpit .dg-face b { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-size: 17px; line-height: 20px; color: var(--dg-ink); font-variant-numeric: tabular-nums; }
-.cockpit .dg-long b { font-size: 14px; }
-.cockpit .dg-lamps { display: flex; flex-direction: column; gap: 8px; justify-self: center; width: min(92px, 100%); }
-.cockpit .dg-lamp { display: flex; align-items: center; justify-content: space-between; padding: 7px 11px; border: 1px solid var(--dg-line); border-radius: 7px; font-size: 0.86em; line-height: 1.4; color: var(--dg-sub); font-variant-numeric: tabular-nums; }
-.cockpit .dg-lamp.dg-lit { border-color: transparent; background: var(--dg-point); color: var(--dg-on-point, #fff); font-weight: 600; }
-.cockpit .dg-lamp-warn.dg-lit { background: #f2b33d; color: #2b1d00; }
+/* dashboard */
+.cockpit .dg-dash { margin-bottom: 14px; border-radius: 10px; overflow: hidden; }
+.cockpit .dg-dash canvas { display: block; image-rendering: pixelated; }
 
 /* sets */
 .cockpit .dg-sets { display: flex; flex-direction: column; gap: 8px; }
@@ -75,8 +43,8 @@
 .cockpit .dg-chip.dg-on { border-color: var(--dg-point); background: color-mix(in srgb, var(--dg-point) 20%, transparent); font-weight: 600; }
 .cockpit .dg-chip.dg-add { border-style: dashed; background: none; color: var(--dg-sub); }
 .cockpit .dg-hint { font-size: 0.88em; color: var(--dg-sub); }
-.cockpit .dg-setline { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
-.cockpit .dg-setline .dg-hint { margin-right: auto; }
+.cockpit .dg-setline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; }
+.cockpit .dg-setbtns { display: flex; gap: 14px; margin-left: auto; }
 .cockpit .dg-naming { display: flex; gap: 8px; }
 .cockpit .dg-naming input { flex: 1; min-width: 0; }
 

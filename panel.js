@@ -3,6 +3,7 @@
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
 import { CATEGORIES, lookup } from './dictionary.js';
+import { createDash } from './dash.js';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -10,6 +11,7 @@ const FOLDER = decodeURIComponent(new URL('.', import.meta.url).pathname.replace
 const SELF = `third-party/${FOLDER}`;
 const DONE_KEY = 'cockpit_applied';
 const BATCH = 8;
+const FIRST = '평소대로';
 
 let sizes = new Map(); // extension -> Map(path -> bytes), measured by index.js on this page load
 
@@ -99,6 +101,7 @@ function describe(item) {
     const lead = item.desc.match(/^([^.]{2,14})\. /);
     if (!note?.d && lead) item.desc = (item.title.includes(lead[1]) ? '' : `${lead[1]} · `) + item.desc.slice(lead[0].length);
     if (note?.by !== 'me') item.desc = item.desc.replace(/([요다]\.)\s+(?=\S)/, '$1\n'); // one break at most
+    item.off = known?.off || '';
     item.by = note?.d ? note.by : '';
     if (known?.n) { item.original = item.original || item.title; item.title = known.n; }
 }
@@ -298,15 +301,16 @@ async function writeDescriptions() {
 
 /* ---------- dialog ---------- */
 
-/** Brightness (0-1) of a CSS colour, read through a canvas so any notation works. */
-function brightness(css) {
+/** Red, green and blue of a CSS colour, read through a canvas so any notation works. */
+function rgbOf(css) {
     const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
     c.canvas.width = c.canvas.height = 1;
-    c.fillStyle = css;
+    c.fillStyle = css.trim();
     c.fillRect(0, 0, 1, 1);
     const [r, g, b, a] = c.getImageData(0, 0, 1, 1).data;
-    return a ? (0.299 * r + 0.587 * g + 0.114 * b) / 255 : 1;
+    return a ? [r, g, b].map(v => Math.min(255, Math.round(v * 255 / a))) : [255, 255, 255];
 }
+const brightness = css => { const [r, g, b] = rgbOf(css); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
 
 /** Light text gets a dark sheet and dark text a light one, whatever the theme is. */
 function matchTheme() {
@@ -433,8 +437,9 @@ function setsBar() {
             !target && h('p.dg-hint', {}, '지금 보이는 스위치 상태 그대로 저장해요.'));
     } else if (active) {
         box.append(h('div.dg-setline', {},
-            h('span.dg-hint', {}, matches(active) ? `‘${active.name}’ 묶음 상태예요` : `‘${active.name}’에서 스위치를 바꿨어요`),
-            !matches(active) && btn('이 묶음에 저장', () => { Object.assign(active, { on: [...draft], known: items.map(i => i.name) }); saveSettingsDebounced(); render(); say(`‘${active.name}’ 묶음을 고쳤어요.`); }, '.dg-link'),
+            h('span.dg-hint', {}, matches(active) ? (active.first ? '처음 열었을 때 켜져 있던 그대로예요' : `‘${active.name}’ 묶음 상태예요`) : `‘${active.name}’에서 스위치를 바꿨어요`),
+            h('span.dg-setbtns', {},
+            !matches(active) && btn('이 묶음에 저장', () => { Object.assign(active, { first: false, on: [...draft], known: items.map(i => i.name) }); saveSettingsDebounced(); render(); say(`‘${active.name}’ 묶음을 고쳤어요.`); }, '.dg-link'),
             btn('이름 바꾸기', () => { view.naming = active.id; render(); }, '.dg-link'),
             btn('지우기', async () => {
                 if (!await ask(`‘${active.name}’ 묶음을 지울까요?`, '묶음만 지워져요. 확장은 그대로 있어요.', '지우기')) return;
@@ -442,7 +447,7 @@ function setsBar() {
                 view.pick = null;
                 saveSettingsDebounced();
                 render();
-            }, '.dg-link')));
+            }, '.dg-link'))));
     } else {
         box.append(h('p.dg-hint', {}, '스위치를 원하는 대로 맞추고 새 묶음으로 저장해 두면, 다음엔 한 번에 바꿀 수 있어요.'));
     }
@@ -487,42 +492,24 @@ function footer() {
             !busy && btn('적용하고 새로고침', apply, '.dg-main')));
 }
 
-/* ---------- instrument panel ---------- */
+/* ---------- dashboard ---------- */
 
-function dial(id, label) {
-    return h(`div.dg-dial.dg-dial-${id}`, { role: 'img' },
-        h('div.dg-face', {}, h('div.dg-needle'), h('b', {})), h('span', {}, label));
-}
+let dash = null;
+/** Fits the small number plate: 830K, 8.5M, 10M. */
+const shortSize = b => (b >= 10 * 1048576 ? `${Math.round(b / 1048576)}M` : (sizeText(b) || '0').replace('B', ''));
 
-/** Built once and only updated, so the needles sweep instead of jumping. */
-function buildPanel() {
-    return h('section.dg-panel', { 'aria-label': '계기판' },
-        dial('on', '켜진 확장'), dial('size', '받는 파일'),
-        h('div.dg-lamps', {}, h('div.dg-lamp.dg-lamp-change', {}), h('div.dg-lamp.dg-lamp-warn', {})));
-}
-
-function updatePanel() {
-    const panel = dialog.querySelector('.dg-panel');
+function updateDash() {
     const onItems = items.filter(i => draft.has(i.name));
     const sum = list => list.reduce((n, i) => n + i.size, 0);
     const [size, all] = [sum(onItems), sum(items)];
-    const set = (id, ratio, text, spoken) => {
-        const el = panel.querySelector(`.dg-dial-${id}`);
-        el.style.setProperty('--v', String(ratio || 0));
-        el.querySelector('b').textContent = text;
-        el.classList.toggle('dg-long', text.length > 5);
-        el.setAttribute('aria-label', spoken);
-        el.title = spoken;
+    const values = {
+        on: onItems.length / items.length, onText: String(onItems.length),
+        size: all ? size / all : 0, sizeText: all ? shortSize(size) : '-',
+        change: changes().length, warn: warnings().length,
     };
-    set('on', onItems.length / items.length, String(onItems.length), `확장 ${items.length}개 중 ${onItems.length}개 켜짐`);
-    set('size', all ? size / all : 0, all ? sizeText(size) || '0' : '–', all ? `접속할 때 받는 파일 ${sizeText(size) || 0}, 전부 켜면 ${sizeText(all)}` : '파일 크기를 재는 중');
-    const lamp = (id, label, n) => {
-        const el = panel.querySelector(`.dg-lamp-${id}`);
-        el.classList.toggle('dg-lit', n > 0);
-        el.replaceChildren(label, h('b', {}, String(n)));
-    };
-    lamp('change', '변경', changes().length);
-    lamp('warn', '주의', warnings().length);
+    dash.set(values);
+    dialog.querySelector('.dg-dash').setAttribute('aria-label',
+        `확장 ${items.length}개 중 ${onItems.length}개 켜짐, 접속할 때 받는 파일 ${sizeText(size) || '재는 중'}, 변경 ${values.change}개, 주의 ${values.warn}개`);
 }
 
 function renderList() {
@@ -539,7 +526,7 @@ function render() {
     const blank = items.filter(i => !i.desc).length;
     const tab = (id, label, n) => h(`button${view.filter === id ? '.dg-on' : ''}`, { type: 'button', 'aria-pressed': String(view.filter === id), onclick: () => { view.filter = id; render(); } }, label, h('small', {}, String(n)));
 
-    updatePanel();
+    updateDash();
     body.replaceChildren(
         setsBar(),
         h('div.dg-tools', {},
@@ -568,14 +555,16 @@ export async function openDialog(measured) {
     if (!sets.started) {
         // A way back to how things were before the first change.
         sets.started = true;
-        sets.sets.unshift(makeSet('처음 상태'));
+        sets.sets.unshift({ ...makeSet(FIRST), first: true });
         saveSettingsDebounced();
     }
+    const old = sets.sets.find(s => s.name === '처음 상태'); // its name before 1.4
+    if (old) { Object.assign(old, { name: FIRST, first: true }); saveSettingsDebounced(); }
     dialog = h('dialog.cockpit', { 'aria-label': '콕피트' },
         h('header.dg-head', {},
             h('div', {}, h('h3', {}, '콕피트'), h('span.dg-sub', {}, '나만의 확장 조종석')),
             h('button.dg-close', { type: 'button', title: '닫기', 'aria-label': '닫기', onclick: tryClose }, icon('fa-xmark'))),
-        h('div.dg-body', {}, buildPanel(), h('div.dg-main-slot', {})), h('div.dg-footslot', {}), h('div.dg-toast', { role: 'status' }));
+        h('div.dg-body', {}, h('div.dg-dash', { role: 'img' }, h('canvas')), h('div.dg-main-slot', {})), h('div.dg-footslot', {}), h('div.dg-toast', { role: 'status' }));
     dialog.addEventListener('cancel', e => { e.preventDefault(); tryClose(); });
     // Android's back button can close a dialog without asking, so always clean up.
     const self = dialog;
@@ -588,7 +577,11 @@ export async function openDialog(measured) {
     document.body.append(dialog);
     matchTheme();
     dialog.showModal();
-    dialog.getBoundingClientRect(); // needles start at zero, then sweep up
+    dash = createDash(dialog.querySelector('.dg-dash canvas'), rgbOf(getComputedStyle(document.documentElement).getPropertyValue('--SmartThemeQuoteColor') || '#5f9a95'));
+    const watcher = new ResizeObserver(() => dash.resize());
+    watcher.observe(dialog.querySelector('.dg-dash'));
+    dialog.addEventListener('close', () => watcher.disconnect());
+    dash.resize();
     render();
     dialog.querySelector('.dg-close').blur();
 }
