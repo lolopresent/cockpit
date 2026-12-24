@@ -2,10 +2,10 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.14.1';
-import { advise, upside, tipKey } from './advice.js?v=1.14.1';
-import { createDash } from './dash.js?v=1.14.1';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.14.1';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.14.2';
+import { advise, upside, tipKey } from './advice.js?v=1.14.2';
+import { createDash } from './dash.js?v=1.14.2';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.14.2';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -666,6 +666,10 @@ function h(tag, props = {}, ...children) {
     el.append(...children.flat().filter(c => c != null && c !== false && c !== '' && c !== 0));
     return el;
 }
+/** Keeps short words with their neighbour (안 쓰면, 한 번, 할 수, 쓸 때) and a particle with its closing quote. */
+const glue = text => String(text).replace(/(^|[\s‘“(])(안|못|한|두|더|꼭|잘|다|덜) (?=[가-힣])/g, '$1$2\u00a0').replace(/([가-힣]) (?=(수|때|것|건|게|줄|번|개|뒤|전)(?![가-힣]{2}))/g, '$1\u00a0').replace(/([’”])(?=[가-힣])/g, '$1\u2060');
+/** Each sentence wraps as a whole, so a line does not break in the middle when the next one has room. */
+const lines = text => glue(text).split(/(?<=[가-힣][.?!]) +|\n+/).filter(Boolean).flatMap((t, i) => [i ? ' ' : '', h('span.dg-say', {}, t)]);
 const icon = name => h(`i.fa-solid.${name}`, { 'aria-hidden': 'true' });
 const btn = (label, onclick, cls = '', props = {}) => h(`button.dg-btn${cls}`, { type: 'button', onclick, ...props }, label);
 
@@ -693,7 +697,7 @@ function sheet(title, build) {
 }
 
 const ask = (title, text, yes, extra) => sheet(title, close => [
-    text && h('p', {}, text), extra,
+    text && h('p', {}, lines(text)), extra,
     h('div.dg-row-end', {}, btn('취소', () => close(null)), btn(yes, () => close(true), '.dg-main')),
 ]);
 
@@ -702,7 +706,7 @@ const askName = (title, text, value, others = () => []) => sheet(title, close =>
     const input = h('input.text_pole', { type: 'text', maxLength: 20, value, placeholder: '새 이름 (예: 롤플용)', 'aria-label': '세트 이름' });
     const save = () => { const name = input.value.trim(); name ? close(name) : input.focus(); };
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) save(); });
-    return [text && h('p', {}, text), others(close), input, h('div.dg-row-end', {}, btn('취소', () => close(null)), btn('저장', save, '.dg-main'))];
+    return [text && h('p', {}, lines(text)), others(close), input, h('div.dg-row-end', {}, btn('취소', () => close(null)), btn('저장', save, '.dg-main'))];
 });
 
 function rowOf(item, reason = '', tip = true) {
@@ -717,8 +721,8 @@ function rowOf(item, reason = '', tip = true) {
                     h('button.dg-name', { type: 'button', 'aria-expanded': String(open) }, item.title),
                     h('button.dg-pen', { type: 'button', title: '설명 고치기', 'aria-label': `${item.title} 설명 고치기`, onclick: e => { e.stopPropagation(); view.open = item.name; view.edit = true; render(); } }, icon('fa-pencil')),
                     changed && h('em', {}, on ? '켤 예정' : '끌 예정')),
-                h(`span.dg-desc${item.desc ? '' : '.dg-none'}`, {}, item.desc || '설명이 없어요'),
-                reason && h('span.dg-why', {}, icon('fa-lightbulb'), h('span', {}, reason)),
+                h(`span.dg-desc${item.desc ? '' : '.dg-none'}`, {}, lines(item.desc || '설명이 없어요')),
+                reason && h('span.dg-why', {}, icon('fa-lightbulb'), h('span', {}, lines(reason))),
                 reason && tip && h('button.dg-btn.dg-link', { type: 'button', onclick: e => { e.stopPropagation(); settings().keep[tipKey([item.name])] = true; draft.add(item.name); saveSettingsDebounced(); render(); } }, icon('fa-check'), '계속 쓰기')),
             h('label.dg-switch', { title: self ? '콕피트는 여기서 끌 수 없어요' : '' },
                 h('input', { type: 'checkbox', checked: on, disabled: self || !!busy, 'aria-label': `${item.title} 켜기`, onchange: e => { e.target.checked ? draft.add(item.name) : draft.delete(item.name); render(); } }),
@@ -750,8 +754,8 @@ function detailOf(item) {
     }
     const meta = [item.original, item.size && `파일 ${sizeText(item.size)}`, item.version && `v${item.version}`, item.author, `폴더 ${item.folder}`, item.by === 'ai' && 'AI가 쓴 설명', item.by === 'me' && '내가 쓴 설명'].filter(Boolean).join(' · ');
     return h('div.dg-detail', {},
-        item.off && h('p.dg-note', {}, icon('fa-triangle-exclamation'), h('span', {}, `끄기 전에: ${item.off}`)),
-        isOn(item.name) && !item.self && upside(item) && h('p.dg-note', {}, icon('fa-circle-check'), h('span', {}, `끄면 좋은 점: ${upside(item)}`)),
+        item.off && h('p.dg-note', {}, icon('fa-triangle-exclamation'), h('span', {}, lines(`끄기 전에: ${item.off}`))),
+        isOn(item.name) && !item.self && upside(item) && h('p.dg-note', {}, icon('fa-circle-check'), h('span', {}, lines(`끄면 좋은 점: ${upside(item)}`))),
         h('p.dg-meta', {}, meta),
         item.homePage && h('div.dg-row', {}, h('a.dg-btn', { href: item.homePage, target: '_blank', rel: 'noopener noreferrer' }, '소개 페이지')));
 }
@@ -778,7 +782,7 @@ async function saveSet() {
 
 async function manageSet(set) {
     const what = await sheet(set.name, close => [
-        h('p', {}, set.first ? '콕피트를 처음 열었을 때 켜져 있던 확장이에요. 꼬였을 때 누르면 돌아가요.' : `확장 ${setTarget(set).size}개를 켜는 세트예요.`),
+        h('p', {}, lines(set.first ? '콕피트를 처음 열었을 때 켜져 있던 확장이에요. 꼬였을 때 누르면 돌아가요.' : `확장 ${setTarget(set).size}개를 켜는 세트예요.`)),
         h('div.dg-stack', {}, btn('이름 바꾸기', () => close('rename')), btn('지우기', () => close('delete')), btn('닫기', () => close(null))),
     ]);
     if (what === 'rename') {
@@ -828,7 +832,7 @@ function pairCard(tip, by) {
     };
     return h('div.dg-group.dg-pair', {},
         h('div.dg-pairhead', {},
-            h('span.dg-why', {}, icon('fa-lightbulb'), h('span', {}, tip.reason)),
+            h('span.dg-why', {}, icon('fa-lightbulb'), h('span', {}, lines(tip.reason))),
             h('div.dg-pairask', {}, h(`small${left.length === 1 ? '.dg-good' : ''}`, {}, hint),
                 btn([icon('fa-check'), all.length === 2 ? '둘 다 쓰기' : '다 쓰기'], keep, '.dg-link', { disabled: !!busy }))),
         all.map(i => rowOf(i)));
@@ -853,7 +857,7 @@ function answerCard() {
     };
     return h('section.dg-answer', {},
         h('p.dg-question', {}, a.question),
-        h('p.dg-reply', {}, a.text),
+        h('p.dg-reply', {}, lines(a.text)),
         set && h('p.dg-made', {}, icon('fa-check'), h('span', {}, differs ? `‘${set.name}’ 세트에서 스위치를 바꿨어요` : `‘${set.name}’ 세트를 만들었어요`),
             differs && btn('바뀐 대로 저장', () => { const now = makeSet(''); Object.assign(set, { on: now.on, known: now.known }); view.pick = set.id; saveSettingsDebounced(); render(); say('세트를 고쳤어요.'); }, '.dg-link')),
         ...group('켜기', true), ...group('끄기', false));
@@ -901,7 +905,7 @@ function listOf() {
 }
 
 const noteOf = w => h('p.dg-note', {}, icon('fa-triangle-exclamation'),
-    h('span', {}, h('b', {}, w.title), ` ${w.text}`),
+    h('span', {}, h('b', {}, w.title), ` ${glue(w.text)}`),
     w.need && btn('같이 켜기', () => { draft.add(w.need); render(); }, '.dg-link', { disabled: !!busy }));
 
 function footer() {

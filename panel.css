@@ -132,7 +132,9 @@
 .cockpit .dg-pen { flex: none; width: 36px; height: 32px; margin: -5px 0; border: 0; background: none; color: var(--dg-sub); opacity: 0.75; cursor: pointer; }
 .cockpit .dg-title { font-weight: 700; }
 .cockpit .dg-title em { font-style: normal; font-weight: 700; color: var(--dg-point); }
-.cockpit .dg-desc { color: var(--dg-sub); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; }
+.cockpit .dg-desc { color: var(--dg-sub); word-break: keep-all; overflow-wrap: anywhere; }
+.cockpit .dg-say { display: inline-block; max-width: 100%; text-wrap: balance; }
+.cockpit .dg-note > span, .cockpit .dg-ask-card p, .cockpit .dg-pros p { text-wrap: balance; }
 .cockpit .dg-none { opacity: 0.75; }
 .cockpit .dg-off .dg-title { font-weight: 400; color: var(--dg-sub); }
 .cockpit .dg-changed { background: color-mix(in srgb, var(--dg-point) 9%, transparent); }
