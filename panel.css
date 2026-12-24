@@ -96,6 +96,18 @@
 .cockpit .dg-kind .dg-link { margin-left: auto; color: var(--dg-point); }
 .cockpit .dg-list > .dg-stack { margin-top: 16px; }
 
+/* asking in one's own words */
+.cockpit .dg-askline { display: flex; gap: 8px; margin-top: 14px; }
+.cockpit .dg-askline input { flex: 1; min-width: 0; margin: 0; }
+.cockpit .dg-send { flex: none; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--dg-point); color: var(--dg-on-point, #fff); cursor: pointer; }
+.cockpit .dg-send:disabled { opacity: 0.5; cursor: default; }
+.cockpit .dg-answer { margin-top: 16px; }
+.cockpit .dg-question { width: fit-content; max-width: 88%; margin: 0 0 0 auto; padding: 9px 14px; border-radius: 16px 16px 4px 16px; background: var(--dg-point); color: var(--dg-on-point, #fff); overflow-wrap: anywhere; }
+.cockpit .dg-reply { width: fit-content; max-width: 92%; margin: 8px 0 0; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: var(--dg-soft); word-break: keep-all; overflow-wrap: anywhere; }
+.cockpit .dg-made { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-weight: 700; }
+.cockpit .dg-made > i { color: #3da35d; }
+.cockpit .dg-made .dg-link { margin-left: auto; color: var(--dg-point); }
+
 /* extensions that overlap */
 .cockpit .dg-pair + .dg-pair { margin-top: 12px; }
 .cockpit .dg-pairhead { display: flex; flex-direction: column; gap: 3px; padding: 11px 14px; border-bottom: 1px solid var(--dg-line); background: color-mix(in srgb, #f2b33d 13%, transparent); }

@@ -26,7 +26,7 @@ export function palette(accent) {
     return {
         vivid, glow: css(vivid), soft: css(lerp(vivid, [12, 18, 40], 0.45)), faint: css(lerp(vivid, [12, 18, 40], 0.8)),
         void: '#070a1a', line: hull([8, 11, 26]), deep: hull([19, 25, 50]), hull: hull([34, 43, 78]), face: hull([49, 60, 102]), edge: hull([78, 94, 146]), shine: hull([126, 145, 196]),
-        screen: '#0a1128', dim: '#4b5880', text: '#dfe8ff', amber: '#ffb03b', alert: '#ff5d5d',
+        number: css(lerp(vivid, [255, 255, 255], 0.8)), screen: '#0a1128', dim: '#9aa8d6', text: '#dfe8ff', amber: '#ffb03b', alert: '#ff5d5d',
     };
 }
 
@@ -170,7 +170,7 @@ export function meter(p, x, y, w, h, label, value, level, tone) {
     p.text(label, x + 4, y + (flat ? 4 : 6), tone.text, LABEL);
     const end = x + w - 4;
     const bold = end - p.width(value, DIGIT, 1) - (x + 4 + p.width(label, LABEL)) >= 4 ? 1 : 0; // long numbers go thin
-    p.text(value, end - p.width(value, DIGIT, bold), y + (flat ? 2 : 4), tone.glow, DIGIT, bold);
+    p.text(value, end - p.width(value, DIGIT, bold), y + (flat ? 2 : 4), tone.number, DIGIT, bold);
     const n = Math.floor((w - 9) / 5);
     const from = x + Math.floor((w - n * 5 + 1) / 2);
     const lit = Math.round(level * n);
@@ -199,22 +199,23 @@ export function createDash(canvas, accent) {
     let target = { on: 0, size: 0, onText: '0', sizeText: '-', change: 0, warn: 0 };
     let frame = 0;
 
+    // The two number screens get what the lamps do not need, so the digits can be thick.
     const slots = () => {
-        const side = 12;
-        const gap = 13;
-        const w = Math.floor((W - side * 2 - gap * 2) / 3);
-        const from = Math.floor((W - w * 3 - gap * 2) / 2);
-        return { w, at: i => from + i * (w + gap) };
+        const lamps = 46;
+        const gap = 11;
+        const w = Math.floor((W - 20 - gap * 2 - lamps) / 2);
+        const from = Math.floor((W - w * 2 - gap * 2 - lamps) / 2);
+        return { w, lamps, at: i => from + i * (w + gap) };
     };
 
     function draw() {
         if (!W) return;
         c.drawImage(back, 0, 0);
-        const { w, at } = slots();
+        const { w, lamps, at } = slots();
         meter(p, at(0), 35, w, 23, '확장', target.onText, shown.on, tone);
         meter(p, at(1), 35, w, 23, '파일', target.sizeText, shown.size, tone);
-        lamp(p, at(2) - 2, 33, w + 4, 13, '변경', target.change, tone.amber, tone);
-        lamp(p, at(2) - 2, 47, w + 4, 13, '주의', target.warn, tone.alert, tone);
+        lamp(p, at(2) - 2, 33, lamps + 4, 13, '변경', target.change, tone.amber, tone);
+        lamp(p, at(2) - 2, 47, lamps + 4, 13, '주의', target.warn, tone.alert, tone);
     }
 
     function step() {
