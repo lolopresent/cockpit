@@ -12,7 +12,7 @@ function lines(markdown) {
         .replace(/<!--[\s\S]*?-->/g, '')
         .replace(/<(script|style|details)[\s\S]*?<\/\1>/gi, '\n')
         .replace(/\[?!\[[^\]]*\](\([^)]*\)|\[[^\]]*\])(\]\([^)]*\))?/g, '')
-        .replace(/<br\s*\/?>|<\/(p|div|h\d|li|td|tr)>/gi, '\n')
+        .replace(/<h(\d)[^>]*>/gi, '\n\n# ').replace(/<\/?(p|div|h\d|li|td|tr)\b[^>]*>/gi, '\n\n').replace(/<br\s*\/?>/gi, '\n')
         .replace(/<[^>]*>/g, '')
         .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
         .replace(/&(nbsp|amp|lt|gt|quot|#39);/g, (_, e) => ({ nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" }[e]))

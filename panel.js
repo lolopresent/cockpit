@@ -249,7 +249,7 @@ async function toKorean(list) {
 /** Fills missing descriptions from each extension's manifest or README. No AI involved. */
 async function readIntros() {
     const store = about();
-    const todo = items.filter(i => !i.system && !i.desc && store[i.name]?.v !== `1:${i.version}`);
+    const todo = items.filter(i => !i.system && (!i.desc || i.by === 'readme') && store[i.name]?.v !== `1:${i.version}`);
     if (!todo.length || reading) return;
     reading = true;
     render();
