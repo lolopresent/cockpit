@@ -2,10 +2,10 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.15.3';
-import { advise, upside, tipKey } from './advice.js?v=1.15.3';
-import { createDash } from './dash.js?v=1.15.3';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.3';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.15.4';
+import { advise, upside, tipKey } from './advice.js?v=1.15.4';
+import { createDash } from './dash.js?v=1.15.4';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.4';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -1010,7 +1010,7 @@ function render() {
         h('div.dg-list', {}, listOf()),
     );
     dialog.querySelector('.dg-footslot').replaceChildren(...[footer()].filter(Boolean));
-    body.querySelector('.dg-chips').scrollLeft = chips;
+    if (chips) body.querySelector('.dg-chips').scrollLeft = chips; // setting it makes the browser lay out the page at once
     if (focused && !view.edit) [...body.querySelectorAll('.dg-item')].find(e => e.dataset.name === focused)?.querySelector(onSwitch ? '.dg-switch input' : '.dg-name')?.focus({ preventScroll: true });
 }
 
