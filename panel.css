@@ -82,16 +82,18 @@
 .cockpit .dg-item + .dg-item { border-top: 1px solid var(--dg-line); }
 .cockpit .dg-line { display: flex; align-items: center; gap: 10px; padding-right: 12px; }
 .cockpit .dg-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; min-height: 56px; justify-content: center; padding: 10px 0 10px 14px; border: 0; background: none; text-align: left; cursor: pointer; }
-.cockpit .dg-info:focus-visible { outline-offset: -3px; }
-.cockpit .dg-title { font-weight: 600; overflow-wrap: anywhere; }
-.cockpit .dg-title em { display: inline-block; margin-left: 8px; font-size: 0.82em; font-style: normal; font-weight: 600; color: var(--dg-point); }
+.cockpit .dg-title { display: flex; flex-wrap: wrap; align-items: center; }
+.cockpit .dg-name { padding: 0; border: 0; background: none; font-weight: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.cockpit .dg-pen { flex: none; width: 36px; height: 32px; margin: -5px 0; border: 0; background: none; color: var(--dg-sub); font-size: 0.8em; opacity: 0.75; cursor: pointer; }
+.cockpit .dg-title { font-weight: 600; }
+.cockpit .dg-title em { font-size: 0.82em; font-style: normal; font-weight: 600; color: var(--dg-point); }
 .cockpit .dg-desc { font-size: 0.9em; color: var(--dg-sub); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; }
 .cockpit .dg-none { opacity: 0.75; }
 .cockpit .dg-off .dg-title { font-weight: 500; color: var(--dg-sub); }
 .cockpit .dg-changed { background: color-mix(in srgb, var(--dg-point) 9%, transparent); }
 .cockpit .dg-size { flex: none; font-size: 0.8em; color: var(--dg-sub); font-variant-numeric: tabular-nums; }
 .cockpit .dg-detail { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
-.cockpit .dg-meta { font-size: 0.84em; color: var(--dg-sub); overflow-wrap: anywhere; }
+.cockpit .dg-meta { word-break: keep-all; font-size: 0.84em; color: var(--dg-sub); overflow-wrap: anywhere; }
 .cockpit .dg-row, .cockpit .dg-row-end { display: flex; flex-wrap: wrap; gap: 8px; }
 .cockpit .dg-row-end { justify-content: flex-end; }
 .cockpit .dg-note { display: flex; gap: 8px; font-size: 0.9em; word-break: keep-all; }
