@@ -2,10 +2,10 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.15.0';
-import { advise, upside, tipKey } from './advice.js?v=1.15.0';
-import { createDash } from './dash.js?v=1.15.0';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.0';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.15.1';
+import { advise, upside, tipKey } from './advice.js?v=1.15.1';
+import { createDash } from './dash.js?v=1.15.1';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.1';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -693,6 +693,8 @@ function h(tag, props = {}, ...children) {
 const glue = text => String(text).replace(/(^|[\s‘“(])(안|못|한|두|더|꼭|잘|다|덜) (?=[가-힣])/g, '$1$2\u00a0').replace(/([가-힣]) (?=(수|때|것|건|게|줄|번|개|뒤|전)(?![가-힣]{2}))/g, '$1\u00a0').replace(/([’”])(?=[가-힣])/g, '$1\u2060');
 /** Each sentence wraps as a whole, so a line does not break in the middle when the next one has room. */
 const lines = text => glue(text).split(/(?<=[가-힣][.?!]) +|\n+/).filter(Boolean).flatMap((t, i) => [i ? ' ' : '', h('span.dg-say', {}, t)]);
+/** index.js puts the version in this file's address. */
+const VERSION = new URL(import.meta.url).searchParams.get('v') || '';
 const icon = name => h(`i.fa-solid.${name}`, { 'aria-hidden': 'true' });
 const btn = (label, onclick, cls = '', props = {}) => h(`button.dg-btn${cls}`, { type: 'button', onclick, ...props }, label);
 
@@ -1032,7 +1034,7 @@ export async function openDialog(measured) {
     if (old) { Object.assign(old, { name: FIRST, first: true }); saveSettingsDebounced(); }
     dialog = h('dialog.cockpit', { 'aria-label': '콕피트' },
         h('header.dg-head', {},
-            h('div', {}, h('h3', { 'aria-label': '콕피트' }, logo()), h('span.dg-sub', {}, '나만의 확장 조종석')),
+            h('div', {}, h('h3', { 'aria-label': '콕피트' }, logo()), h('span.dg-sub', {}, '나만의 확장 조종석', VERSION && h('small.dg-version', {}, `v${VERSION}`))),
             h('button.dg-close.dg-sky', { type: 'button' }),
             h('button.dg-close.dg-wand', { type: 'button', 'aria-label': 'AI로 설명 읽기', onclick: () => writeDescriptions() }, icon('fa-wand-magic-sparkles')),
             h('button.dg-close.dg-x', { type: 'button', title: '닫기', 'aria-label': '닫기', onclick: tryClose }, icon('fa-xmark'))),
