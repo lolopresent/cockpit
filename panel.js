@@ -2,10 +2,10 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.15.2';
-import { advise, upside, tipKey } from './advice.js?v=1.15.2';
-import { createDash } from './dash.js?v=1.15.2';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.2';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.15.3';
+import { advise, upside, tipKey } from './advice.js?v=1.15.3';
+import { createDash } from './dash.js?v=1.15.3';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.3';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
