@@ -2,10 +2,10 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.11.0';
-import { advise, upside } from './advice.js?v=1.11.0';
-import { createDash } from './dash.js?v=1.11.0';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.11.0';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.12.0';
+import { advise, upside } from './advice.js?v=1.12.0';
+import { createDash } from './dash.js?v=1.12.0';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.12.0';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -550,12 +550,16 @@ function rgbOf(css) {
 }
 const brightness = css => { const [r, g, b] = rgbOf(css); return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
 
-/** Galmuri9 is drawn on a grid of 10 dots. Whole screen pixels per dot keep it sharp. */
-function fitText() {
-    const dpr = window.devicePixelRatio || 1;
-    const size = (px, least) => `${Math.max(least, Math.round(px * dpr / 10)) * 10 / dpr}px`;
-    dialog.style.setProperty('--dg-text', size(14.5, 1));
-    dialog.style.setProperty('--dg-text-big', size(20, 2));
+/** "콕ㅡ피트" in Do Hyeon (SIL Open Font License 1.1), kept as a drawing so no second font is loaded. */
+const LOGO = 'M214 -360V-434H330V-360H487L504 -472H54V-570H519L528 -624H54V-730H638V-624L598 -360H688V-265H0V-360ZM645 -118 614 23H495L526 -118H43V-212H645ZM1210 -730H1654V-626H1588V-84H1654V19H1210V-84H1272V-626H1210ZM1854 23H1742V-734H1854ZM1387 -84H1474V-626H1387ZM2595 -82V23H1907V-82ZM2558 -730V-622H2069V-530H2558V-422H2069V-336H2558V-228H1945V-730ZM741 -420H1157V-291H741Z';
+function logo() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const make = (tag, props) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(props)) el.setAttribute(k, v); return el; };
+    const svg = make('svg', { class: 'dg-logo', viewBox: '0 -734 2686 799', 'aria-hidden': 'true' });
+    const lean = make('g', { transform: 'skewX(-7)' });
+    lean.append(make('path', { class: 'dg-logo-back', d: LOGO, transform: 'translate(42 42)' }), make('path', { class: 'dg-logo-front', d: LOGO }));
+    svg.append(lean);
+    return svg;
 }
 
 /** Light text gets a dark sheet and dark text a light one, whatever the theme is. */
@@ -861,7 +865,7 @@ export async function openDialog(measured) {
     if (old) { Object.assign(old, { name: FIRST, first: true }); saveSettingsDebounced(); }
     dialog = h('dialog.cockpit', { 'aria-label': '콕피트' },
         h('header.dg-head', {},
-            h('div', {}, h('h3', {}, '콕피트'), h('span.dg-sub', {}, '나만의 확장 조종석')),
+            h('div', {}, h('h3', { 'aria-label': '콕피트' }, logo()), h('span.dg-sub', {}, '나만의 확장 조종석')),
             h('button.dg-close.dg-wand', { type: 'button', 'aria-label': 'AI로 설명 읽기', onclick: () => writeDescriptions() }, icon('fa-wand-magic-sparkles')),
             h('button.dg-close.dg-x', { type: 'button', title: '닫기', 'aria-label': '닫기', onclick: tryClose }, icon('fa-xmark'))),
         h('div.dg-body', {}, h('div.dg-dash', { role: 'img' }, h('canvas')), h('div.dg-main-slot', {})), h('div.dg-bottom', {}, h('div.dg-toast', { role: 'status' }), h('div.dg-footslot', {})));
@@ -876,7 +880,6 @@ export async function openDialog(measured) {
     for (const type of ['keydown', 'click', 'mousedown', 'touchstart']) dialog.addEventListener(type, e => e.stopPropagation(), { passive: true });
     document.body.append(dialog);
     matchTheme();
-    fitText();
     dialog.showModal();
     dash = createDash(dialog.querySelector('.dg-dash canvas'), rgbOf(getComputedStyle(document.documentElement).getPropertyValue('--SmartThemeQuoteColor') || '#5f9a95'));
     const watcher = new ResizeObserver(() => dash.resize());

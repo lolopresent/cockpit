@@ -1,4 +1,6 @@
-@font-face { font-family: 'Cockpit Galmuri9'; src: url('./Galmuri9.woff2') format('woff2'); font-display: swap; }
+/* 부크크 고딕 (Bookk Gothic, © 부크크). Its terms ask for the unmodified file, so it comes from the 눈누 web font address. */
+@font-face { font-family: 'Cockpit Bookk Gothic'; font-weight: 400; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302@1.0/BookkGothic-Lt.woff2') format('woff2'); }
+@font-face { font-family: 'Cockpit Bookk Gothic'; font-weight: 700; font-display: swap; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302@1.0/BookkGothic-Bd.woff2') format('woff2'); }
 /* 🛩️ 콕피트 — follows the active SmartTheme */
 .cockpit {
     --dg-ink: var(--SmartThemeBodyColor);
@@ -15,7 +17,7 @@
     /* The theme's tint may be see-through, so it sits on a solid sheet. */
     background: linear-gradient(var(--SmartThemeBlurTintColor), var(--SmartThemeBlurTintColor)), var(--dg-sheet, #1c1c1f);
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
-    font: 400 var(--dg-text, 15px)/1.5 'Cockpit Galmuri9', sans-serif; font-synthesis: none; -webkit-font-smoothing: antialiased; text-align: left;
+    font: 400 15px/1.5 'Cockpit Bookk Gothic', var(--mainFontFamily, sans-serif); text-align: left;
 }
 .cockpit[open] { display: flex; flex-direction: column; }
 .cockpit::backdrop { background: rgba(0, 0, 0, 0.5); }
@@ -26,7 +28,10 @@
 .cockpit :is(button, a, input, textarea):focus-visible { outline: 2px solid var(--dg-point); outline-offset: 2px; }
 
 .cockpit .dg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 10px 10px 18px; }
-.cockpit .dg-head h3 { font-family: inherit; font-size: var(--dg-text-big, 20px); font-weight: 700; line-height: 1.3; }
+.cockpit .dg-head h3 { font-weight: 700; line-height: 1.3; }
+.cockpit .dg-logo { display: block; height: 34px; width: auto; margin: 0 0 3px -2px; overflow: visible; }
+.cockpit .dg-logo-front { fill: var(--dg-ink); }
+.cockpit .dg-logo-back { fill: var(--dg-point); }
 .cockpit .dg-sub { color: var(--dg-sub); }
 .cockpit .dg-close { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .cockpit .dg-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 18px 20px; }
@@ -41,7 +46,7 @@
 .cockpit .dg-chips::-webkit-scrollbar { display: none; }
 .cockpit .dg-chip { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 15px; border: 1px solid var(--dg-line); border-radius: 20px; background: var(--dg-soft); cursor: pointer; white-space: nowrap; }
 .cockpit .dg-chip i { }
-.cockpit .dg-chip.dg-on { border-color: var(--dg-point); background: color-mix(in srgb, var(--dg-point) 20%, transparent); font-weight: 600; }
+.cockpit .dg-chip.dg-on { border-color: var(--dg-point); background: color-mix(in srgb, var(--dg-point) 20%, transparent); font-weight: 700; }
 .cockpit .dg-chip.dg-add { border-style: dashed; background: none; color: var(--dg-sub); }
 
 /* controls */
@@ -50,13 +55,13 @@
 .cockpit textarea.text_pole { resize: vertical; }
 .cockpit .dg-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-height: 40px; margin: 0; padding: 0 14px; border: 1px solid var(--dg-line); border-radius: 10px; background: var(--dg-soft); color: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
 .cockpit .dg-btn:disabled { opacity: 0.5; cursor: default; }
-.cockpit .dg-btn.dg-main { border-color: transparent; background: var(--dg-point); color: var(--dg-on-point, #fff); font-weight: 600; }
+.cockpit .dg-btn.dg-main { border-color: transparent; background: var(--dg-point); color: var(--dg-on-point, #fff); font-weight: 700; }
 .cockpit .dg-btn.dg-link { min-height: 36px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dg-line); }
 .cockpit .dg-tools { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
 .cockpit .dg-tabs { display: grid; grid-template-columns: repeat(4, auto); padding: 3px; border-radius: 11px; background: var(--dg-soft); }
 .cockpit .dg-tabs button { min-height: 40px; padding: 0 6px; border: 0; border-radius: 8px; background: none; white-space: nowrap; cursor: pointer; color: var(--dg-sub); }
 .cockpit .dg-tabs small { margin-left: 5px; opacity: 0.75; }
-.cockpit .dg-tabs button.dg-on { background: color-mix(in srgb, var(--dg-ink) 14%, transparent); color: var(--dg-ink); font-weight: 600; }
+.cockpit .dg-tabs button.dg-on { background: color-mix(in srgb, var(--dg-ink) 14%, transparent); color: var(--dg-ink); font-weight: 700; }
 .cockpit .dg-reading { display: flex; align-items: center; gap: 10px; min-height: 46px; margin-top: 12px; padding: 0 14px; color: var(--dg-sub); }
 .cockpit .dg-reading i { animation: fa-spin 1.2s linear infinite; }
 .cockpit .dg-profile { display: flex; align-items: center; gap: 12px; margin: 0; padding-right: 0; }
@@ -92,7 +97,7 @@
 .cockpit .dg-list > .dg-stack { margin-top: 16px; }
 
 /* list */
-.cockpit .dg-kind { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 4px; border: 0; background: none; font-weight: 600; color: var(--dg-sub); text-align: left; cursor: pointer; }
+.cockpit .dg-kind { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px; padding: 0 4px; border: 0; background: none; font-weight: 700; color: var(--dg-sub); text-align: left; cursor: pointer; }
 .cockpit .dg-kind i:first-child { width: 1.25em; text-align: center; }
 .cockpit .dg-kind i:last-child { margin-left: auto; }
 .cockpit .dg-group { border: 1px solid var(--dg-line); border-radius: 12px; overflow: hidden; }
@@ -103,11 +108,11 @@
 .cockpit .dg-title { display: flex; flex-wrap: wrap; align-items: center; }
 .cockpit .dg-name { padding: 0; border: 0; background: none; font-weight: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .cockpit .dg-pen { flex: none; width: 36px; height: 32px; margin: -5px 0; border: 0; background: none; color: var(--dg-sub); opacity: 0.75; cursor: pointer; }
-.cockpit .dg-title { font-weight: 600; }
-.cockpit .dg-title em { font-style: normal; font-weight: 600; color: var(--dg-point); }
+.cockpit .dg-title { font-weight: 700; }
+.cockpit .dg-title em { font-style: normal; font-weight: 700; color: var(--dg-point); }
 .cockpit .dg-desc { color: var(--dg-sub); word-break: keep-all; overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; }
 .cockpit .dg-none { opacity: 0.75; }
-.cockpit .dg-off .dg-title { font-weight: 500; color: var(--dg-sub); }
+.cockpit .dg-off .dg-title { font-weight: 400; color: var(--dg-sub); }
 .cockpit .dg-changed { background: color-mix(in srgb, var(--dg-point) 9%, transparent); }
 .cockpit .dg-detail { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
 .cockpit .dg-meta { word-break: keep-all; color: var(--dg-sub); overflow-wrap: anywhere; }
@@ -134,7 +139,7 @@
 .cockpit .dg-foot { border-top: 1px solid var(--dg-line); padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: var(--dg-soft); }
 .cockpit .dg-warns { display: flex; flex-direction: column; gap: 6px; max-height: 26vh; overflow-y: auto; margin-bottom: 12px; }
 .cockpit .dg-footline { display: flex; align-items: center; gap: 8px; }
-.cockpit .dg-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 600; line-height: 1.35; word-break: keep-all; }
+.cockpit .dg-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 700; line-height: 1.35; word-break: keep-all; }
 .cockpit .dg-sum small { color: var(--dg-sub); }
 .cockpit .dg-bottom { position: relative; }
 .cockpit .dg-toast { position: absolute; left: 50%; bottom: calc(100% + 12px); width: max-content; max-width: calc(100% - 36px); padding: 10px 16px; border-radius: 12px; background: var(--dg-ink); color: var(--dg-sheet, #1c1c1f); opacity: 0; transform: translate(-50%, 8px); transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 3; }
@@ -151,3 +156,11 @@
     .cockpit .dg-foot { padding-left: 14px; padding-right: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .cockpit * { transition: none !important; } }
+
+/* text sizes */
+.cockpit small, .cockpit .dg-meta { font-size: 0.86em; }
+.cockpit .dg-sub, .cockpit .dg-desc, .cockpit .dg-why, .cockpit .dg-note, .cockpit .dg-pros, .cockpit .dg-title em { font-size: 0.92em; }
+.cockpit .dg-pros b, .cockpit .dg-ask-card > b { font-weight: 700; }
+.cockpit .dg-name { font-size: 1.02em; }
+.cockpit .dg-pen { font-size: 0.8em; }
+.cockpit .dg-close { font-size: 1.15em; }
