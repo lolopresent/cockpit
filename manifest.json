@@ -1,10 +1,10 @@
 {
-    "display_name": "📖 확장 도감",
+    "display_name": "🛩️ 콕피트",
     "loading_order": -1900000,
     "js": "index.js",
     "css": "style.css",
     "author": "lolopresent",
     "version": "1.0.0",
-    "homePage": "https://github.com/lolopresent/dogam",
+    "homePage": "https://github.com/lolopresent/cockpit",
     "auto_update": true
 }

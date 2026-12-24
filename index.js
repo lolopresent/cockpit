@@ -1,12 +1,12 @@
-// 📖 확장 도감 (dogam)
+// 🛩️ 콕피트 (cockpit)
 // Korean descriptions for installed extensions, plus one-tap sets with a single reload.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
 import { CATEGORIES, lookup } from './dictionary.js';
 
 const VERSION = '1.0.0';
-const KEY = 'dogam';
-const SIZE_KEY = 'dogam_sizes_v1';
+const KEY = 'cockpit';
+const SIZE_KEY = 'cockpit_sizes_v1';
 const FOLDER = decodeURIComponent(new URL('.', import.meta.url).pathname.replace(/\/$/, '').split('/').pop());
 const SELF = `third-party/${FOLDER}`;
 const BATCH = 8;
@@ -190,7 +190,7 @@ async function apply() {
         await saveSettings();
         location.reload();
     } catch (e) {
-        console.error('[dogam]', e);
+        console.error('[cockpit]', e);
         busy = '';
         render();
         say('저장하지 못했어요. 연결을 확인하고 다시 눌러 주세요.');
@@ -249,7 +249,7 @@ async function writeDescriptions() {
             saveSettingsDebounced();
         }
     } catch (e) {
-        console.error('[dogam]', e);
+        console.error('[cockpit]', e);
         failed = ' 중간에 오류가 나서 멈췄어요.';
     }
     busy = '';
@@ -329,7 +329,7 @@ function rowOf(item) {
                 h(`span.dg-desc${item.desc ? '' : '.dg-none'}`, {}, item.desc || '설명이 아직 없어요. 눌러서 직접 적을 수 있어요'),
             ),
             h('span.dg-size', { title: '접속할 때 받는 파일 크기' }, sizeText(item.size)),
-            h('label.dg-switch', { title: self ? '도감은 여기서 끌 수 없어요' : '' },
+            h('label.dg-switch', { title: self ? '콕피트는 여기서 끌 수 없어요' : '' },
                 h('input', { type: 'checkbox', checked: on, disabled: self || !!busy, 'aria-label': `${item.title} 켜기`, onchange: e => { e.target.checked ? draft.add(item.name) : draft.delete(item.name); render(); } }),
                 h('span', {})),
         ));
@@ -487,9 +487,9 @@ async function openDialog() {
         sets.sets.unshift(makeSet('처음 상태'));
         saveSettingsDebounced();
     }
-    dialog = h('dialog.dogam', { 'aria-label': '확장 도감' },
+    dialog = h('dialog.cockpit', { 'aria-label': '콕피트' },
         h('header.dg-head', {},
-            h('div', {}, h('h3', {}, '확장 도감'), h('span.dg-count', {})),
+            h('div', {}, h('h3', {}, '콕피트'), h('span.dg-count', {})),
             h('button.dg-close', { type: 'button', title: '닫기', 'aria-label': '닫기', onclick: tryClose }, icon('fa-xmark'))),
         h('div.dg-body', {}), h('div.dg-footslot', {}), h('div.dg-toast', { role: 'status' }));
     dialog.addEventListener('cancel', e => { e.preventDefault(); tryClose(); });
@@ -520,20 +520,20 @@ async function tryClose() {
 
 function buildEntry() {
     const host = document.getElementById('extensions_settings2');
-    if (host && !document.getElementById('dogam_settings')) {
-        host.append(h('div.extension_settings', { id: 'dogam_settings' },
+    if (host && !document.getElementById('cockpit_settings')) {
+        host.append(h('div.extension_settings', { id: 'cockpit_settings' },
             h('div.inline-drawer', {},
                 h('div.inline-drawer-toggle.inline-drawer-header', {},
-                    h('b', {}, icon('fa-book-open'), ' 확장 도감 ', h('small', {}, `v${VERSION}`)),
+                    h('b', {}, icon('fa-plane'), ' 콕피트 ', h('small', {}, `v${VERSION}`)),
                     h('div.inline-drawer-icon.fa-solid.fa-circle-chevron-down.down')),
                 h('div.inline-drawer-content', {}, h('div.dg-entry', {},
                     h('span', {}, '깔린 확장이 뭐 하는 건지 보고, 묶음으로 켜고 꺼요.'),
-                    h('button.menu_button', { type: 'button', onclick: openDialog }, '도감 열기'))))));
+                    h('button.menu_button', { type: 'button', onclick: openDialog }, '콕피트 열기'))))));
     }
     const menu = document.getElementById('extensionsMenu');
-    if (menu && !document.getElementById('dogam_wand')) {
-        menu.append(h('div.list-group-item.flex-container.flexGap5.interactable', { id: 'dogam_wand', tabIndex: 0, onclick: openDialog },
-            h('div.fa-solid.fa-book-open.extensionsMenuExtensionButton'), h('span', {}, '확장 도감')));
+    if (menu && !document.getElementById('cockpit_wand')) {
+        menu.append(h('div.list-group-item.flex-container.flexGap5.interactable', { id: 'cockpit_wand', tabIndex: 0, onclick: openDialog },
+            h('div.fa-solid.fa-plane.extensionsMenuExtensionButton'), h('span', {}, '콕피트')));
     }
 }
 

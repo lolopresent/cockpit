@@ -93,7 +93,7 @@ export const DICTIONARY = {
     'SillyTavern-LALib': { c: 'tool', d: '슬래시 명령어를 늘려줘요. 퀵 리플라이가 이걸 필요로 할 때가 있어요' },
     'credit-meter': { c: 'tool', d: '크레딧 미터. API 크레딧이 얼마나 남았는지 보여줘요' },
     'quickstart': { c: 'tool', d: '빠른 시동. 확장 파일을 한꺼번에 미리 받아 로딩을 줄여요' },
-    'dogam': { c: 'tool', d: '지금 보고 있는 이 화면이에요. 여기서는 끌 수 없어요' },
+    'cockpit': { c: 'tool', d: '지금 보고 있는 이 화면이에요. 여기서는 끌 수 없어요' },
     'Extension-Notebook': { c: 'tool', d: '실리 안에서 쓰는 메모장' },
     'Extension-WebSearch': { c: 'tool', d: '웹 검색 결과를 프롬프트에 넣어줘요' },
     'Extension-Silence': { c: 'tool', d: '소리 없는 음악을 틀어, 화면을 내려도 브라우저가 꺼지지 않게 도와줘요' },
