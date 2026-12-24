@@ -1,164 +1,215 @@
-// The pixel-art dashboard. Every dot is a whole number of screen pixels, so it stays crisp.
-// Letters are bitmaps taken from the Galmuri7 pixel font (SIL Open Font License 1.1).
-const FONT = {
-    '확': '12/6e/3b/12/7e/3e/2|7',
-    '장': '7a/33/4a/0/1c/22/1c|7',
-    '파': '7a/32/32/33/32/7a/2|7',
-    '일': '19/25/19/1f/7/18/1f|6',
-    '변': '25/3f/25/3f/1/10/1f|6',
-    '경': '3b/9/13/21/e/11/e|6',
-    '주': '3e/14/22/0/7f/8/8|7',
-    '의': '19/25/25/19/1/3f/1|6',
-    '0': '6/9/9/9/9/9/6|4',
-    '1': '3/1/1/1/1/1/1|2',
-    '2': 'e/1/1/6/8/8/f|4',
-    '3': 'e/1/1/6/1/1/e|4',
-    '4': '9/9/9/9/7/1/1|4',
-    '5': 'f/8/8/e/1/1/e|4',
-    '6': '6/8/8/e/9/9/6|4',
-    '7': 'f/1/1/2/4/4/4|4',
-    '8': '6/9/9/6/9/9/6|4',
-    '9': '6/9/9/7/1/1/6|4',
-    '.': '0/0/0/0/0/0/1|1',
-    'M': '11/1b/1b/15/15/11/11|5',
-    'K': '9/a/a/c/a/a/9|4',
-    'B': 'e/9/9/e/9/9/e|4',
-    '-': '0/0/0/7/0/0/0|3',
-};
-const GLYPHS = Object.fromEntries(Object.entries(FONT).map(([ch, code]) => {
+// The pixel-art cockpit. Every dot is a whole number of screen pixels, so it stays crisp.
+// The scenery is drawn once per size; only the three screens are redrawn.
+// Letters are bitmaps taken from the Galmuri pixel fonts (SIL Open Font License 1.1).
+const load = font => Object.fromEntries(Object.entries(font).map(([ch, code]) => {
     const [rows, width] = code.split('|');
     return [ch, { w: Number(width), rows: rows.split('/').map(r => parseInt(r, 16)) }];
 }));
+const LABEL = load({ '확': '42/1fa/93/62/42/1fa/0/fe/2|9', '장': '1f2/42/43/a2/112/0/7c/82/7c|9', '파': '1fa/92/92/92/93/92/92/1fa/2|9', '일': '71/89/89/71/0/7f/1f/60/7f|8', '변': '89/ff/89/8f/f9/1/40/40/7f|8', '경': 'f9/f/9/17/e1/0/3e/41/3e|8', '주': 'fe/10/28/c6/0/1ff/10/10/10|9', '의': '71/89/89/89/71/1/1/fd/1|8' });
+const DIGIT = load({ '0': '3c/42/81/81/81/81/81/81/81/81/81/81/42/3c|8', '1': '1/3/5/1/1/1/1/1/1/1/1/1/1/1|3', '2': '3c/42/81/81/1/1/2/4/8/10/20/40/80/ff|8', '3': '3c/42/81/81/1/2/1c/2/1/1/81/81/42/3c|8', '4': 'c/14/14/24/24/44/44/84/84/104/1ff/4/4/4|9', '5': 'ff/80/80/80/80/bc/c2/81/1/1/81/81/42/3c|8', '6': 'e/30/40/40/80/bc/c2/81/81/81/81/81/42/3c|8', '7': 'ff/1/1/2/2/4/4/8/8/10/10/20/20/20|8', '8': '3c/42/81/81/81/42/3c/42/81/81/81/81/42/3c|8', '9': '3c/42/81/81/81/81/81/43/3d/1/2/2/c/70|8', '.': '0/0/0/0/0/0/0/0/0/0/0/0/0/1|1', 'M': '101/101/183/183/183/145/145/145/129/129/129/111/111/101|9', 'K': '81/81/82/82/84/84/f8/88/84/84/82/82/81/81|8', '-': '0/0/0/0/0/0/0/3f/0/0/0/0/0/0|6' });
+const SMALL = load({ '0': '3e/7f/63/63/63/63/63/63/63/7f/3e|7', '1': '3/7/7/3/3/3/3/3/3/3/3|3', '2': '3e/7f/63/63/7/e/1c/38/70/7f/7f|7', '3': '3e/7f/63/3/1f/1e/3/3/63/7f/3e|7', '4': 'e/1e/1e/36/36/66/66/7f/7f/6/6|7', '5': '7f/7f/60/60/7e/7f/63/3/63/7f/3e|7', '6': '3e/7f/63/60/7e/7f/63/63/63/7f/3e|7', '7': '7f/7f/3/7/6/e/c/1c/18/18/18|7', '8': '3e/7f/63/63/7f/3e/63/63/63/7f/3e|7', '9': '3e/7f/63/63/63/7f/3f/3/63/7f/3e|7' });
 
-const H = 58;
-const MIN_W = 116;
-const INK = '#12171b';
-const IVORY = '#f4ecd6';
-const NEEDLE = '#ff8a2b';
+const MIN_W = 228;
+const H = 112;
+const DESK = 62; // where the window ends and the desk begins
 
-const hex = c => c.match(/\w\w/g).map(x => parseInt(x, 16));
-const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const css = c => `rgb(${c.map(v => Math.round(v)).join(',')})`;
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const dither = (x, y) => (BAYER[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
 
-/** Shades of the dashboard, tinted with the theme's accent colour. */
-function paint(accent) {
-    const lum = (0.299 * accent[0] + 0.587 * accent[1] + 0.114 * accent[2]) / 255;
-    const base = accent.map((v, i) => Math.round((v + (hex('8fa3a6')[i] - v) * 0.42) * (lum > 0.6 ? 0.78 : 1)));
-    return { base: mix(base, base, 0), light: mix(base, [255, 255, 255], 0.28), dark: mix(base, [0, 0, 0], 0.26), deep: mix(base, [0, 0, 0], 0.5) };
+/** Night colours, leaning towards the theme's accent. */
+export function palette(accent) {
+    const top = Math.max(...accent, 1);
+    const vivid = lerp(accent.map(v => v / top * 255), [255, 255, 255], 0.18);
+    const hull = t => css(lerp(t, vivid, 0.1));
+    return {
+        vivid, glow: css(vivid), soft: css(lerp(vivid, [12, 18, 40], 0.45)), faint: css(lerp(vivid, [12, 18, 40], 0.8)),
+        void: '#070a1a', line: hull([8, 11, 26]), deep: hull([19, 25, 50]), hull: hull([34, 43, 78]), face: hull([49, 60, 102]), edge: hull([78, 94, 146]), shine: hull([126, 145, 196]),
+        screen: '#0a1128', dim: '#4b5880', text: '#dfe8ff', amber: '#ffb03b', alert: '#ff5d5d',
+    };
+}
+
+export function painter(c) {
+    const px = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(x, y, w, h); };
+    const box = (x, y, w, h, color) => { px(x + 1, y, w - 2, h, color); px(x, y + 1, w, h - 2, color); };
+    // `bold` strikes every dot twice, one dot apart.
+    const width = (s, font, bold = 0) => [...s].reduce((n, ch) => n + (font[ch]?.w ?? 1) + 1 + bold, -1);
+    function text(s, x, y, color, font, bold = 0) {
+        c.fillStyle = color;
+        for (const ch of s) {
+            const g = font[ch];
+            if (g) g.rows.forEach((row, j) => { for (let i = 0; i < g.w; i++) if (row >> (g.w - 1 - i) & 1) c.fillRect(x + i, y + j, 1 + bold, 1); });
+            x += (g?.w ?? 1) + 1 + bold;
+        }
+    }
+    /** Left and right edge of a polygon on one row, without smoothing. */
+    function span(points, y) {
+        const xs = [];
+        points.forEach(([x1, y1], i) => {
+            const [x2, y2] = points[(i + 1) % points.length];
+            const [t, b] = y1 < y2 ? [y1, y2] : [y2, y1];
+            if (y1 !== y2 && y + 0.5 >= t && y + 0.5 < b) xs.push(x1 + (y + 0.5 - y1) * (x2 - x1) / (y2 - y1));
+        });
+        return xs.length < 2 ? null : [Math.round(Math.min(...xs)), Math.round(Math.max(...xs))];
+    }
+    const rows = points => { const ys = points.map(p => p[1]); return [Math.min(...ys), Math.max(...ys)]; };
+    function poly(points, color) {
+        const [a, b] = rows(points);
+        for (let y = a; y < b; y++) { const s = span(points, y); if (s) px(s[0], y, s[1] - s[0], 1, color); }
+    }
+    return { px, box, width, text, span, rows, poly };
+}
+
+/** The window: chamfered at the top, opening towards the desk. `g` grows or shrinks it. */
+const windowShape = (W, desk, g) => [[38 - g, 9 - g], [W - 38 + g, 9 - g], [W - 17 + g, 25 - g], [W - 9 + g, desk + 6], [9 - g, desk + 6], [17 - g, 25 - g]];
+
+/** Everything that does not move. */
+export function scenery(c, W, height, desk, tone) {
+    const { px, box, span, rows, poly } = painter(c);
+    const mid = Math.round(W / 2);
+    px(0, 0, W, height, tone.hull);
+
+    // overhead panel lines and lamps
+    px(0, 0, W, 1, tone.edge);
+    for (const side of [0, 1]) {
+        const at = (x, w) => (side ? W - x - w : x);
+        px(at(0, 6), 14, 6, 1, tone.deep); px(at(0, 6), 15, 6, 1, tone.face);
+        px(at(4, 1), 30, 1, desk - 32, tone.deep);
+        for (let i = 0; i < 3; i++) box(at(8 + i * 6, 4), 4, 4, 3, i === 1 ? tone.soft : tone.deep);
+    }
+    box(mid - 25, 2, 50, 4, tone.deep);
+    for (let i = 0; i < 7; i++) px(mid - 21 + i * 6, 3, 4, 2, ['#5fe0a0', tone.soft, tone.soft, tone.amber, tone.soft, tone.soft, '#5fe0a0'][i]);
+
+    // window frame
+    poly(windowShape(W, desk, 4), tone.line);
+    poly(windowShape(W, desk, 3), tone.edge);
+    poly(windowShape(W, desk, 2), tone.face);
+    poly(windowShape(W, desk, 1), tone.line);
+
+    // space, with a planet rising behind the desk
+    const shape = windowShape(W, desk, 0);
+    const R = W * 0.95;
+    const cy = desk - 15 + R;
+    const [a, b] = rows(shape);
+    const bands = [[7, 10, 26], [10, 15, 40], [15, 22, 58], [21, 31, 78]];
+    const [rim, sea, deep] = [lerp(tone.vivid, [255, 255, 255], 0.55), lerp(tone.vivid, [20, 60, 140], 0.45), lerp(tone.vivid, [10, 22, 70], 0.78)];
+    for (let y = a; y < b; y++) {
+        const s = span(shape, y);
+        for (let x = s[0]; x < s[1]; x++) {
+            const d = R - Math.hypot(x - mid, y - cy);
+            const n = dither(x, y);
+            let color;
+            if (d >= 0) {
+                const cloud = Math.sin(x * 0.11 + y * 0.5) + Math.sin(x * 0.047 - y * 0.9 + 2);
+                color = d < 1.2 ? [255, 255, 255] : d < 2.6 ? rim : cloud > 1.15 && d < 12 ? lerp(sea, rim, 0.45) : d / 13 > n ? deep : sea;
+            } else if (d > -7 && 1 + d / 7 > n) {
+                color = lerp(deep, sea, d > -2.5 ? 0.9 : 0.35);
+            } else {
+                const t = (y - a) / (desk - a) * 3;
+                color = bands[Math.min(3, Math.floor(t) + (t % 1 > n ? 1 : 0))];
+            }
+            px(x, y, 1, 1, css(color));
+        }
+    }
+    // stars: the same sky every time
+    let seed = 7;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < W * desk / 230; i++) {
+        const y = a + 2 + Math.floor(rand() * (desk - a - 12));
+        const s = span(shape, y);
+        const x = s[0] + 2 + Math.floor(rand() * (s[1] - s[0] - 4));
+        if (R - Math.hypot(x - mid, y - cy) > -9) continue;
+        const big = rand() > 0.87;
+        px(x, y, 1, 1, big ? '#ffffff' : rand() > 0.5 ? '#aebcf0' : '#66749f');
+        if (big) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) px(x + dx, y + dy, 1, 1, '#55639a');
+    }
+    // moon
+    const [mx, my] = [Math.round(W * 0.775), a + 13];
+    for (let y = -6; y <= 6; y++) for (let x = -6; x <= 6; x++) {
+        if (x * x + y * y > 40) continue;
+        px(mx + x, my + y, 1, 1, (x - 3) ** 2 + (y - 2) ** 2 < 34 && x + y > 0 ? '#7f86b4' : '#e9e6f5');
+    }
+    for (const [x, y, w] of [[-3, -2, 2], [0, 1, 2], [-4, 2, 1], [1, -4, 1]]) px(mx + x, my + y, w, 1, '#b9bbdc');
+    // sight
+    const sy = a + Math.round((desk - a) * 0.42);
+    for (let t = 0; t < 40; t++) if (t % 10 > 1 && t % 10 < 8) { const r = t / 40 * Math.PI * 2 - 0.02; px(mid + Math.round(Math.cos(r + 0.08) * 7), sy + Math.round(Math.sin(r + 0.08) * 7), 1, 1, tone.glow); }
+    px(mid - 11, sy, 6, 1, tone.glow); px(mid + 6, sy, 6, 1, tone.glow); px(mid, sy - 10, 1, 4, tone.glow); px(mid, sy + 7, 1, 4, tone.glow); px(mid, sy, 1, 1, '#ffffff');
+
+    // desk
+    for (let x = 0; x < W; x++) {
+        const t = Math.abs((x + 0.5) / W - 0.5) * 2;
+        const y = desk - 4 + Math.round(t ** 2.4 * 7);
+        px(x, y, 1, height - y, tone.face);
+        px(x, y, 1, 1, tone.line); px(x, y + 1, 1, 1, tone.shine); px(x, y + 2, 1, 1, tone.edge);
+    }
+    px(0, height - 1, W, 1, tone.deep);
+}
+
+/** A screen set into the desk. */
+export function bezel(p, x, y, w, h, tone) {
+    p.box(x - 3, y - 3, w + 6, h + 6, tone.edge);
+    p.box(x - 3, y - 2, w + 6, h + 6, tone.deep);
+    p.box(x - 2, y - 2, w + 4, h + 4, tone.line);
+    p.box(x, y, w, h, tone.screen);
+}
+
+export function buttons(p, x, y, w, tone) {
+    const colors = [tone.soft, tone.soft, '#58d69a', tone.soft, tone.amber, tone.soft, tone.soft, '#ff6b6b'];
+    const n = Math.floor((w + 2) / 8);
+    const from = x + Math.floor((w - n * 8 + 2) / 2);
+    for (let i = 0; i < n; i++) { p.box(from + i * 8, y, 6, 4, tone.line); p.px(from + i * 8 + 1, y + 1, 4, 1, colors[i % colors.length]); p.px(from + i * 8 + 1, y + 2, 4, 1, tone.faint); }
+}
+
+export function meter(p, x, y, w, h, label, value, level, tone) {
+    p.text(label, x + 4, y + 6, tone.text, LABEL);
+    const end = x + w - 4;
+    const bold = end - p.width(value, DIGIT, 1) - (x + 4 + p.width(label, LABEL)) >= 4 ? 1 : 0; // long numbers go thin
+    p.text(value, end - p.width(value, DIGIT, bold), y + 4, tone.glow, DIGIT, bold);
+    const n = Math.floor((w - 9) / 5);
+    const from = x + Math.floor((w - n * 5 + 1) / 2);
+    const lit = Math.round(level * n);
+    for (let i = 0; i < n; i++) p.px(from + i * 5, y + h - 9, 4, 5, i < lit ? tone.glow : tone.faint);
+}
+
+export function lamp(p, x, y, w, h, label, n, color, tone) {
+    p.box(x, y, w, h, tone.line);
+    p.box(x + 1, y + 1, w - 2, h - 2, n ? color : tone.deep);
+    if (n) p.px(x + 2, y + 1, w - 4, 1, '#ffffff88');
+    const ink = n ? '#1a1020' : tone.dim;
+    const top = y + Math.floor((h - 9) / 2);
+    p.text(label, x + 5, top, ink, LABEL);
+    const count = String(n);
+    if (n) p.text(count, x + w - 6 - p.width(count, SMALL), y + Math.floor((h - 11) / 2), ink, SMALL);
+    else p.px(x + w - 10, top + 4, 4, 1, ink);
 }
 
 export function createDash(canvas, accent) {
     const c = canvas.getContext('2d');
-    const tone = paint(accent);
+    const p = painter(c);
+    const tone = palette(accent);
+    const back = document.createElement('canvas');
     let W = 0;
     let shown = { on: 0, size: 0 };
     let target = { on: 0, size: 0, onText: '0', sizeText: '-', change: 0, warn: 0 };
     let frame = 0;
 
-    const px = (x, y, w, h, color) => { c.fillStyle = color; c.fillRect(Math.round(x), Math.round(y), w, h); };
-    const textWidth = s => [...s].reduce((n, ch) => n + (ch === ' ' ? 2 : (GLYPHS[ch]?.w ?? 0) + 1), -1);
-    function text(s, x, y, color) {
-        c.fillStyle = color;
-        for (const ch of s) {
-            const g = GLYPHS[ch];
-            if (!g) { x += 2; continue; }
-            g.rows.forEach((row, j) => { for (let i = 0; i < g.w; i++) if (row >> (g.w - 1 - i) & 1) c.fillRect(x + i, y + j, 1, 1); });
-            x += g.w + 1;
-        }
-    }
-    function disc(cx, cy, r, color) {
-        c.fillStyle = color;
-        for (let y = -r; y <= r; y++) {
-            const half = Math.floor(Math.sqrt((r + 0.3) ** 2 - y * y));
-            c.fillRect(cx - half, cy + y, half * 2 + 1, 1);
-        }
-    }
-    const box = (x, y, w, h, color) => { px(x + 1, y, w - 2, h, color); px(x, y + 1, w, h - 2, color); };
-
-    function sky() {
-        px(0, 0, W, 19, '#5fb4e8');
-        px(0, 7, W, 6, '#8accf0');
-        px(0, 13, W, 6, '#c3e6f5');
-        for (let x = 0; x < W; x += 2) { px(x, 6, 1, 1, '#8accf0'); px(x + 1, 12, 1, 1, '#c3e6f5'); }
-        // clouds
-        for (const [x, y, s] of [[0.13, 6, 1], [0.33, 10, 0], [0.8, 5, 1]]) {
-            const X = Math.round(W * x);
-            px(X, y, 9 + s * 3, 2, '#ffffff'); px(X + 2, y - 1, 5 + s * 2, 1, '#ffffff'); px(X + 3 + s, y - 2, 3, 1, '#ffffff'); px(X + 1, y + 2, 7 + s * 3, 1, '#dcf0fa');
-        }
-        // mountains
-        for (let x = 0; x < W; x++) {
-            const h = Math.round(2.4 + 1.8 * Math.sin(x * 0.19 + 1) + 1.2 * Math.sin(x * 0.47));
-            px(x, 18 - h, 1, h + 1, '#5f9b86');
-            if (h > 3) px(x, 18 - h, 1, 1, '#8fc4a8');
-        }
-        // canopy frame
-        px(0, 0, W, 2, INK); px(0, 2, W, 1, tone.deep);
-        for (let y = 2; y < 18; y++) {
-            const d = Math.round((18 - y) * 0.45);
-            px(Math.round(W * 0.28) + d - 4, y, 3, 1, INK); px(Math.round(W * 0.28) + d - 1, y, 1, 1, tone.deep);
-            px(Math.round(W * 0.72) - d + 1, y, 3, 1, INK); px(Math.round(W * 0.72) - d, y, 1, 1, tone.deep);
-        }
-        // gun sight
-        const m = Math.round(W / 2);
-        for (const [x, y, w, h] of [[-6, 9, 4, 1], [3, 9, 4, 1], [0, 5, 1, 3], [0, 9, 1, 1], [0, 12, 1, 2]]) px(m + x, y, w, h, '#1f7a4d');
-    }
-
-    function shell() {
-        px(0, 19, W, H - 19, tone.base);
-        for (let x = 0; x < W; x++) { // rounded glare shield
-            const t = Math.abs(x / (W - 1) - 0.5) * 2;
-            const top = 15 + Math.round(t ** 3 * 3);
-            px(x, top, 1, 20 - top, INK);
-            px(x, top, 1, 1, '#39434a');
-        }
-        px(0, 20, W, 1, tone.light);
-        px(0, H - 2, W, 2, tone.dark);
-        for (const [x, y] of [[1, 22], [W - 3, 22], [1, H - 5], [W - 3, H - 5]]) { px(x, y, 2, 2, tone.deep); px(x, y, 1, 1, tone.light); }
-    }
-
-    function gauge(cx, cy, v) {
-        disc(cx, cy + 1, 12, tone.dark);
-        disc(cx, cy, 12, tone.deep);
-        disc(cx, cy, 11, '#39434a');
-        disc(cx, cy, 10, INK);
-        const at = (t, r) => { const a = (-210 + 240 * t) * Math.PI / 180; return [Math.round(cx + Math.cos(a) * r), Math.round(cy + Math.sin(a) * r)]; };
-        for (let i = 0; i <= 40; i++) { const [x, y] = at(i / 40, 9); px(x, y, 1, 1, i / 40 <= v + 0.001 ? NEEDLE : '#4a555c'); }
-        for (let i = 0; i <= 6; i++) { const [x, y] = at(i / 6, 7); px(x, y, 1, 1, IVORY); }
-        for (let r = 0; r <= 6; r += 0.5) { const [x, y] = at(v, r); px(x, y, r < 4 ? 2 : 1, r < 4 ? 2 : 1, NEEDLE); }
-        disc(cx, cy, 1, IVORY);
-        px(cx - 6, cy - 7, 2, 1, '#5b676e'); px(cx - 7, cy - 6, 1, 2, '#5b676e'); // glint
-    }
-
-    function plate(cx, y, label, value) {
-        const w = textWidth(label) + 3 + textWidth(value) + 6;
-        const x = Math.round(cx - w / 2);
-        box(x, y, w, 11, INK);
-        text(label, x + 3, y + 2, IVORY);
-        text(value, x + 3 + textWidth(label) + 3, y + 2, NEEDLE);
-    }
-
-    function lamp(x, y, w, label, n, lit) {
-        box(x, y + 1, w, 13, tone.dark);
-        box(x, y, w, 13, n ? lit : INK);
-        if (n) { px(x + 1, y + 1, w - 2, 1, '#ffffff66'); px(x + 1, y + 11, w - 2, 1, '#00000033'); }
-        text(label, x + 4, y + 3, n ? INK : '#78848b');
-        const s = String(n);
-        text(s, x + w - 4 - textWidth(s), y + 3, n ? INK : '#78848b');
-    }
+    const slots = () => {
+        const side = 12;
+        const gap = 13;
+        const w = Math.floor((W - side * 2 - gap * 2) / 3);
+        const from = Math.floor((W - w * 3 - gap * 2) / 2);
+        return { w, at: i => from + i * (w + gap) };
+    };
 
     function draw() {
         if (!W) return;
-        sky(); shell();
-        const lampW = Math.min(44, Math.round(W * 0.3));
-        const lampX = W - lampW - 5;
-        const room = lampX - 4;
-        const a = Math.round(room * 0.25);
-        const b = Math.round(room * 0.74);
-        gauge(a, 32, shown.on);
-        gauge(b, 32, shown.size);
-        plate(a, 45, '확장', target.onText);
-        plate(b, 45, '파일', target.sizeText);
-        lamp(lampX, 24, lampW, '변경', target.change, NEEDLE);
-        lamp(lampX, 40, lampW, '주의', target.warn, '#ffd23f');
+        c.drawImage(back, 0, 0);
+        const { w, at } = slots();
+        meter(p, at(0), 71, w, 29, '확장', target.onText, shown.on, tone);
+        meter(p, at(1), 71, w, 29, '파일', target.sizeText, shown.size, tone);
+        lamp(p, at(2) - 2, 69, w + 4, 16, '변경', target.change, tone.amber, tone);
+        lamp(p, at(2) - 2, 87, w + 4, 16, '주의', target.warn, tone.alert, tone);
     }
 
     function step() {
@@ -177,14 +228,20 @@ export function createDash(canvas, accent) {
             const width = canvas.parentElement.clientWidth;
             if (!width) return;
             const dpr = window.devicePixelRatio || 1;
-            const dot = Math.max(1, Math.min(Math.floor(width * dpr / MIN_W), Math.round(3.2 * dpr)));
+            const dot = Math.max(1, Math.min(Math.floor(width * dpr / MIN_W), Math.round(1.8 * dpr)));
             const next = Math.ceil(width * dpr / dot);
             if (next === W) return;
             W = next;
-            canvas.width = W;
-            canvas.height = H;
+            for (const el of [canvas, back]) { el.width = W; el.height = H; }
             canvas.style.width = `${W * dot / dpr}px`;
             canvas.style.height = `${H * dot / dpr}px`;
+            const b = back.getContext('2d');
+            scenery(b, W, H, DESK, tone);
+            const { w, at } = slots();
+            const q = painter(b);
+            bezel(q, at(0), 71, w, 29, tone);
+            bezel(q, at(1), 71, w, 29, tone);
+            for (let i = 0; i < 2; i++) buttons(q, at(i), 105, w, tone);
             draw();
         },
         set(values) {
