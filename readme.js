@@ -1,5 +1,5 @@
 // Reads an extension's own introduction (manifest description or README) and turns it into one short line.
-const NOISE = /설치\s?(방법|법|후|하세요|해\s?주|하려|시\b|하고|:|$)|업데이트|재배포|배포|출처|허용|상업적|비공식|감사|누르면|눌러|열기|탭하면|메뉴 맨|햄버거|왼쪽 아래|오른쪽 위|라이[선센]스|저작권|버전|변경|주소|요구|필요합니다|주의|경고|문의|install|update|licen[cs]e|copyright|version|require|warning|note:|contents|changelog|screenshot|discord|ko-?fi|buy me|deprecated|no longer|maintain|distribut|credit the|affiliat|this guide|walk you|click |fork of|settings? panel|inspired|thanks|安装|更新|许可|版本|警告/i;
+const NOISE = /설치\s?(방법|법|후|하세요|해\s?주|하려|시\b|하고|:|$)|업데이트|재배포|배포|출처|허용|상업적|비공식|감사|누르면|눌러|열기|탭하면|메뉴 맨|동작\b|동작 \(|이상에서|환경을|햄버거|왼쪽 아래|오른쪽 위|라이[선센]스|저작권|버전|변경|주소|요구|필요합니다|주의|경고|문의|install|update|licen[cs]e|copyright|version|require|warning|note:|contents|changelog|screenshot|discord|ko-?fi|buy me|deprecated|no longer|maintain|distribut|credit the|affiliat|this guide|walk you|click |fork of|settings? panel|inspired|thanks|安装|更新|许可|版本|警告/i;
 const ABOUT = /확장|플러그인|해\s?주는|보여|도와|있게|있습니다|있어요|합니다|해요|extension|plugin|adds?\b|allows?|lets? you|provides?|helps?|enables?|shows?|enhances?|插件|扩展|支持|提供/i;
 const SELF = /이 확장|확장(입니다|이에요|프로그램)|this extension|extension (for|that|to)|extension is|A SillyTavern|扩展|插件/i;
 const HANGUL = /[가-힣]/g;
@@ -53,10 +53,11 @@ export function introOf(markdown, title = '') {
         sentences(tidy(raw)).forEach((text, n) => {
             const letters = (text.match(/\p{L}/gu) || []).length;
             const wide = /[가-힣一-龥ぁ-ヶ]/.test(text);
-            if (letters < (wide ? 8 : 20) || letters < text.length * 0.5 || !informs(text, title) || /→|▸|➜/.test(text) || /https?:|\.(js|css|json|md)\b/.test(text)) return;
-            let score = 30 - at * 3 - n * 4;
-            if (NOISE.test(text)) score -= 25;
-            if (NOISE.test(heading)) score -= 20;
+            if (letters < (wide ? 8 : 20) || letters < text.length * 0.5 || !informs(text, title) || /→|▸|➜|\S \| \S|(하|십|으|주|보)세요[.!]?$|시오[.!]?$/.test(text) || /https?:|\.(js|css|json|md)\b/.test(text)) return;
+            let score = 30 - at * 4 - n * 3;
+            if (NOISE.test(text)) score -= at ? 25 : 12; // the opening line may well be about updates or installing
+            if (at && (NOISE.test(heading) || /\d+\.\d+/.test(heading))) score -= 20;
+            if (at && /\d+\.\d+\.\d+/.test(text)) score -= 12;
             if (ABOUT.test(text)) score += 8;
             if (SELF.test(text)) score += 8;
             if (/^[-*+•]|^\d+[.)]/.test(raw)) score -= 8;
@@ -155,17 +156,18 @@ export function toYo(text) {
 }
 
 const TERMS = [[/세계 정보|월드 정보/g, '월드인포'], [/사전 설정/g, '프리셋'], [/\{\{user\}\}/gi, '유저'], [/\{\{char\}\}/gi, '캐릭터'], [/확장 프로그램/g, '확장'], [/확장\s?\((Extension|확장)\)/gi, '확장'],
-    [/^(이|본|해당) (확장|플러그인)(은|는|을 사용하면)\s*/, ''], [/^[^,]{1,30}?(은|는) (?=SillyTavern(용|에서|을 위한))/, ''], [/SillyTavern(용|을 위한|의)?\s+(?=([가-힣A-Za-z·]+ )*확장)/g, ''], [/SillyTavern/g, '실리태번']];
+    [/\s?[({]*\{\{[^}]*\}\}[)}]*/g, ''], [/실리태번\s?\(\s?(SillyTavern|실리태번)\s?\)|SillyTavern\s?\(\s?실리태번\s?\)/gi, 'SillyTavern'], [/^(이|본|해당) (확장|플러그인)(은|는|을 사용하면)\s*/, ''], [/^[^,]{1,30}?(은|는) (?=SillyTavern(용|에서|을 위한))/, ''], [/SillyTavern(용|을 위한|의)?\s+(?=([가-힣A-Za-z·]+ )*확장)/g, ''], [/SillyTavern/g, '실리태번']];
 
 /** Shortens without ever ending in "…". Korean keeps its verb last, so what goes is the beginning. */
 function shorten(text, max) {
     let s = text;
     if (s.length > max) s = s.replace(/\s*[(（][^()（）]*[)）]/g, '');
     if (s.length > max) {
-        const parts = s.split(/(?<=[,，]|하고|하며|해서|이며|되고|으로써)\s+/);
+        const parts = s.split(/(?<=[,，]|하고|하며|해서|이며|되고|으로써)\s+(?!있|싶|나서|나면)/);
         for (let n = 1; n < parts.length && s.length > max; n++) {
             const rest = parts.slice(n).join(' ');
             if (rest.length < 16) break;
+            if (/^(그|이|저|해당) /.test(rest)) continue; // would point at something that was cut away
             s = rest;
         }
         s = s.replace(/^(또는|그리고|및|또한|혹은)\s+/, '');
@@ -174,10 +176,17 @@ function shorten(text, max) {
 }
 
 /** One friendly line, two at most. */
-export function polish(text, max = 56) {
+export function polish(text, max = 60) {
     let s = text.replace(/\s+/g, ' ').trim();
     if (!s) return '';
     if (!isKorean(s)) return clip(s, 80); // could not be translated
     for (const [from, to] of TERMS) s = s.replace(from, to);
     return toYo(shorten(toYo(s.trim()), max));
+}
+
+/** The README as an AI should see it: no code, pictures, install steps or version history. */
+export function readable(markdown, max = 3000) {
+    const parts = lines(markdown).join('\n').split(/\n(?=#{1,6}\s)/);
+    return parts.filter((part, i) => !i || !/^#+\s.*(설치|업데이트|변경|라이[선센]스|저작권|install|changelog|licen[cs]e|credit|安装|更新)/i.test(part))
+        .join('\n').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim().slice(0, max);
 }

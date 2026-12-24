@@ -1,7 +1,7 @@
 // 🛩️ 콕피트 (cockpit)
 // Kept tiny on purpose: it only adds two buttons. The panel, its styles and the
 // dictionary are downloaded when the panel is opened for the first time.
-const VERSION = '1.8.1';
+const VERSION = '1.9.0';
 const sizes = new Map(); // extension -> Map(path -> bytes), measured while the page loads
 let panel = null;
 

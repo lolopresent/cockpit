@@ -59,6 +59,10 @@ export const DICTIONARY = {
     'Extension-PromptInspector': { c: 'writing', d: 'AI에게 보내기 직전의 프롬프트를 열어 보고 고칠 수 있어요' },
     'SillyTavern-CustomPreset': { c: 'writing', d: '프리셋 속 프롬프트를 찾아보고 정리하기 쉽게 해요' },
 
+    'Direction-Manager-DB': { c: 'writing', d: '규칙, AU, 캐릭터, 줄거리 지시를 따로 적어 두고 프롬프트에 넣어요' },
+    'st-lemonaprom': { c: 'writing', d: '레모나 프리셋 구조에 맞춰 지시문을 끼워 넣어요' },
+    'prompt-toggle': { c: 'writing', d: '자주 쓰는 지시문을 모아 두고 켜고 꺼요' },
+
     // characters and lore
     'teachmurim': { c: 'character', d: '무협·삼국지·선협 용어를 색칠하고 누르면 뜻을 보여줘요' },
     'statusline': { c: 'character', d: '입력창 위에 시간, 장소, 인물 상태를 한 줄로 띄워요' },
@@ -70,6 +74,11 @@ export const DICTIONARY = {
     'SillyTavern-Character-Creator': { c: 'character', d: 'AI와 함께 캐릭터 카드를 만들어요' },
     'st-auto-tagger': { c: 'character', d: '캐릭터 카드에 CHUB 태그를 자동으로 붙여요' },
     'SillyTavern-EchoText': { c: 'character', d: '롤플과 따로 캐릭터와 문자를 주고받는 창을 띄워요' },
+
+    'Ohshoong': { c: 'character', d: '내 롤플을 작품 삼아 떠드는 트위터 덕질판을 만들어요' },
+    'SillyTavern-CharacterMemo': { c: 'character', d: '캐릭터마다 AI에게 안 보이는 개인 메모를 적어요' },
+    'Battletale': { c: 'character', d: '롤플 속 전투를 주사위로 판정하는 턴제 전투를 해요' },
+    'Chess': { c: 'character', d: '채팅방에서 캐릭터와 체스를 둬요' },
 
     // look
     'SillyTavern-MoonlitEchoesTheme': { c: 'look', d: '화면 전체를 깔끔한 테마로 바꿔요', off: '화면 모양이 기본 테마로 돌아가요.' },
@@ -88,7 +97,12 @@ export const DICTIONARY = {
     'Extension-RVC': { c: 'media', d: '읽어주는 목소리를 다른 목소리로 바꿔요' },
     'Extension-Speech-Recognition': { c: 'media', d: '말로 하면 글로 바꿔 입력해요' },
 
+    'PocketTavern': { c: 'look', d: '메뉴와 채팅 화면을 정돈해서 쓰기 편하게 바꿔요' },
+
     // tools
+    'ggang-copy': { c: 'tool', d: '채팅을 번호 범위로 골라 복사하고 태그와 줄바꿈을 정리해요' },
+    'ggang-copy-test': { c: 'tool', d: '채팅을 번호 범위로 골라 복사하고 태그와 줄바꿈을 정리해요' },
+    'Chat-TXT-Export': { c: 'tool', d: '채팅을 TXT 파일로 내려받아요' },
     'JS-Slash-Runner': { c: 'tool', n: '태번 헬퍼', d: '스크립트를 돌리고 채팅 안에 HTML 화면을 그려줘요', off: '태번 헬퍼에 넣은 스크립트와 HTML 상태창이 모두 멈춰요.' },
     'SillyTavern-LALib': { c: 'tool', d: '퀵 리플라이가 이걸 필요로 할 때가 있어요' },
     'credit-meter': { c: 'tool', d: 'API 크레딧이 얼마나 남았는지 보여줘요' },
