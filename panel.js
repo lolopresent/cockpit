@@ -2,10 +2,10 @@
 // The whole panel. index.js loads this file only when the panel is opened.
 import * as ST from '../../../extensions.js';
 import { saveSettings, saveSettingsDebounced } from '../../../../script.js';
-import { CATEGORIES, lookup } from './dictionary.js?v=1.15.4';
-import { advise, upside, tipKey } from './advice.js?v=1.15.4';
-import { createDash } from './dash.js?v=1.15.4';
-import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.4';
+import { CATEGORIES, lookup } from './dictionary.js?v=1.15.5';
+import { advise, upside, tipKey } from './advice.js?v=1.15.5';
+import { createDash } from './dash.js?v=1.15.5';
+import { introOf, isKorean, kindOf, clip, firstOf, polish, informs, readable, toYo } from './readme.js?v=1.15.5';
 
 const KEY = 'cockpit';
 const SIZE_KEY = 'cockpit_sizes_v1';
@@ -663,6 +663,7 @@ function matchTheme() {
     set('--SmartThemeBorderColor', swap && swap.line);
     set('--SmartThemeQuoteColor', swap && `rgb(${point.join(',')})`);
     set('--dg-sheet', sky === 'night' ? '#1c1c1f' : '#fbfaf8');
+    set('--dg-field', sky === 'night' ? 'color-mix(in srgb, var(--dg-ink) 8%, transparent)' : '#fff');
     set('--dg-on-point', light(point) > 0.6 ? '#1c1c1f' : '#fff');
     dialog.style.colorScheme = sky === 'night' ? 'dark' : 'light';
     const button = dialog.querySelector('.dg-sky');
@@ -867,7 +868,7 @@ function requestBox() {
     const input = h('input.text_pole', { type: 'text', maxLength: 200, value: view.ask, placeholder: `예: ${EXAMPLES[example]}`, 'aria-label': '부탁하기', enterKeyHint: 'send', disabled: !!busy, oninput: e => { view.ask = e.target.value; } });
     input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) request(input.value); });
     return h('div.dg-askline', {}, input,
-        h('button.dg-send', { type: 'button', title: '보내기', 'aria-label': '보내기', disabled: !!busy, onclick: () => (input.value.trim() ? request(input.value) : input.focus()) }, icon(busy ? 'fa-spinner' : 'fa-arrow-up')));
+        h('button.dg-send', { type: 'button', title: '보내기', 'aria-label': '보내기', disabled: !!busy, onclick: () => (input.value.trim() ? request(input.value) : input.focus()) }, icon(busy ? 'fa-spinner' : 'fa-arrow-turn-down')));
 }
 
 function answerCard() {
